@@ -1,0 +1,4581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>末世無敵安全屋觀察日記｜微縮娃娃屋版</title>
+  <style>
+    :root {
+      --bg-dark: #10151c;
+      --panel-bg: #18212c;
+      --panel-border: #2c3a4b;
+      --text-main: #eef3f8;
+      --text-sub: #9fb0c4;
+      --accent: #68d3c8;
+      --accent-warm: #f6ad55;
+      --floor-wood: #ead8be;
+      --catio-glass: rgba(164, 232, 240, 0.28);
+      --window-glow: #7dd3fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1a2432 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill strong {
+      color: var(--accent);
+    }
+
+    .pill.clickable-pill {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .pill.clickable-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .pill.apoc-pill {
+      border-color: rgba(246, 173, 85, 0.45);
+      background: rgba(246, 173, 85, 0.08);
+    }
+
+    .pill.apoc-pill:hover {
+      border-color: #fbd38d;
+      background: rgba(246, 173, 85, 0.16);
+    }
+
+    .pill.apoc-pill strong {
+      color: #fbd38d;
+    }
+
+    .pill.scent-pill {
+      border-color: rgba(244, 114, 182, 0.4);
+      background: rgba(244, 114, 182, 0.08);
+    }
+
+    .pill.scent-pill:hover {
+      border-color: #f9a8d4;
+      background: rgba(244, 114, 182, 0.15);
+    }
+
+    .pill.scent-pill strong {
+      color: #f9a8d4;
+    }
+
+    .pill.music-pill {
+      border-color: rgba(167, 139, 250, 0.42);
+      background: rgba(167, 139, 250, 0.08);
+    }
+
+    .pill.music-pill:hover {
+      border-color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.16);
+    }
+
+    .pill.music-pill strong {
+      color: #c4b5fd;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 355px;
+      gap: 14px;
+      align-items: start;
+      transition: grid-template-columns 0.2s ease;
+    }
+
+    .main-grid.drawer-collapsed {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    @media (max-width: 1020px) {
+      .main-grid,
+      .main-grid.drawer-collapsed {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .floor-tabs {
+      display: flex;
+      gap: 6px;
+      background: #101720;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #2d3e52;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-sub);
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2b8a88, #319795);
+      color: #ffffff;
+      border-color: #68d3c8;
+      box-shadow: 0 2px 8px rgba(104, 211, 200, 0.25);
+    }
+
+    button {
+      background: #253344;
+      color: var(--text-main);
+      border: 1px solid #3c5068;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #304359;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #2b8a88, #319795);
+      border-color: #68d3c8;
+      font-weight: 600;
+    }
+
+    button.speed-active {
+      background: linear-gradient(135deg, #553c9a, #805ad5);
+      border-color: #d6bcfa;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button.subtle {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #3a4c62;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      padding: 5px 9px;
+    }
+
+    .viewport-wrapper {
+      width: 100%;
+      overflow: auto;
+      background: #0d1218;
+      border: 1px solid #263445;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 500px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .scale-holder {
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+      width: fit-content;
+    }
+
+    .floor-block {
+      background: #1b2430;
+      border: 2px solid #394b61;
+      border-radius: 16px;
+      padding: 12px;
+      position: relative;
+      display: none;
+    }
+
+    .floor-block.active {
+      display: block;
+    }
+
+    .floor-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .floor-1 {
+      width: 660px;
+      height: 468px;
+      position: relative;
+      background: var(--floor-wood);
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 21px,
+        rgba(130, 96, 56, 0.08) 22px
+      );
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 4px #8b6f4e;
+    }
+
+    .floor-2 {
+      width: 560px;
+      height: 468px;
+      position: relative;
+      background: #efe2cf;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 21px,
+        rgba(130, 96, 56, 0.07) 22px
+      );
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 4px #8b6f4e;
+    }
+
+    .compass-badge {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .f1-kitchen-east-window {
+      position: absolute;
+      left: 247px;
+      top: 12px;
+      width: 6px;
+      height: 356px;
+      background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 50%, #e0f2fe 100%);
+      border-radius: 3px;
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.85);
+      z-index: 3;
+    }
+
+    .f1-catio-south-window {
+      position: absolute;
+      left: 62px;
+      bottom: 0;
+      width: 594px;
+      height: 6px;
+      background: linear-gradient(90deg, #7dd3fc 0%, #bae6fd 50%, #7dd3fc 100%);
+      box-shadow: 0 -2px 10px rgba(125, 211, 252, 0.9);
+      z-index: 4;
+    }
+
+    .f2-east-window {
+      position: absolute;
+      right: 0;
+      top: 12px;
+      width: 8px;
+      height: 444px;
+      background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 50%, #99f6e4 100%);
+      border-left: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: -2px 0 10px rgba(125, 211, 252, 0.75);
+      z-index: 3;
+    }
+
+    .f1-kitchen-zone {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      width: 244px;
+      height: 368px;
+    }
+
+    .f1-east-zone {
+      position: absolute;
+      left: 250px;
+      top: 6px;
+      width: 404px;
+      height: 368px;
+      background: rgba(226, 244, 232, 0.22);
+    }
+
+    .f1-catio-zone {
+      position: absolute;
+      left: 6px;
+      top: 374px;
+      width: 648px;
+      height: 88px;
+      background: var(--catio-glass);
+      border-top: 2px solid #76c7d0;
+    }
+
+    .front-door {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      width: 54px;
+      height: 22px;
+      background: #4a5568;
+      border: 2px solid #a0aec0;
+      border-radius: 4px;
+      font-size: 0.58rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      z-index: 4;
+    }
+
+    .f2-bedroom-zone {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      width: 548px;
+      height: 236px;
+      border-bottom: 2px dashed rgba(120, 92, 62, 0.35);
+    }
+
+    .f2-bath-zone {
+      position: absolute;
+      left: 6px;
+      top: 242px;
+      width: 548px;
+      height: 220px;
+      background: rgba(214, 236, 248, 0.42);
+    }
+
+    .prop {
+      position: absolute;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .bed-furniture {
+      background: #fff5f7;
+      border: 3px solid #f472b6;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .bed-headboard {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 9px;
+      background: #db2777;
+      z-index: 2;
+    }
+
+    .bed-pillow-l,
+    .bed-pillow-r {
+      position: absolute;
+      top: 13px;
+      width: 28px;
+      height: 14px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      z-index: 2;
+    }
+
+    .bed-pillow-l { left: 14px; }
+    .bed-pillow-r { right: 14px; }
+
+    .bed-duvet {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      height: 76px;
+      background: linear-gradient(180deg, #fbcfe8 0%, #f9a8d4 100%);
+      border-top: 3px solid #ffffff;
+      border-radius: 8px 8px 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      z-index: 1;
+    }
+
+    .sofa-furniture {
+      background: #fbcfe8;
+      border: 2px solid #db2777;
+      border-radius: 10px;
+    }
+
+    .sofa-backrest {
+      position: absolute;
+      left: 2px;
+      top: 4px;
+      bottom: 4px;
+      width: 10px;
+      background: #f472b6;
+      border-radius: 7px 3px 3px 7px;
+    }
+
+    .sofa-arm-top,
+    .sofa-arm-bot {
+      position: absolute;
+      left: 2px;
+      right: 6px;
+      height: 7px;
+      background: #ec4899;
+      border-radius: 5px;
+    }
+
+    .sofa-arm-top { top: 2px; }
+    .sofa-arm-bot { bottom: 2px; }
+
+    .piano-keys {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 3px;
+      height: 9px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ffffff 0px,
+        #ffffff 5px,
+        #1a202c 5px,
+        #1a202c 8px
+      );
+      border-radius: 2px;
+      border: 1px solid #1a202c;
+    }
+
+    .kotatsu-quilt {
+      position: absolute;
+      inset: 6px;
+      border-radius: 8px;
+      border: 2px dashed rgba(255, 245, 245, 0.65);
+      background: rgba(255, 224, 178, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+    }
+
+    .water-ripple {
+      position: absolute;
+      inset: 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .prop-breakfast-nook { left: 14px; top: 24px; width: 60px; height: 46px; background: #fbd38d; border: 2px solid #c05621; border-radius: 10px; }
+    .prop-breakfast-nook .round-stool-a,
+    .prop-breakfast-nook .round-stool-b { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #f6ad55; border: 1.5px solid #9c4221; bottom: -8px; }
+    .prop-breakfast-nook .round-stool-a { left: 8px; }
+    .prop-breakfast-nook .round-stool-b { right: 8px; }
+    .prop-boba-bar { left: 108px; top: 28px; width: 66px; height: 28px; background: #fed7e2; border: 2px solid #d53f8c; border-radius: 8px; font-size: 0.76rem; }
+    .prop-fridge { left: 12px; top: 94px; width: 26px; height: 42px; background: #edf2f7; border: 2px solid #718096; border-radius: 5px; flex-direction: column; gap: 2px; font-size: 0.68rem; }
+    .prop-counter { left: 12px; top: 142px; width: 28px; height: 112px; background: #cbd5e0; border: 2px solid #4a5568; border-radius: 6px; font-size: 0.74rem; }
+    .prop-appliances { left: 44px; top: 148px; width: 22px; height: 76px; background: #fffaf0; border: 1.5px solid #a0aec0; border-radius: 5px; flex-direction: column; gap: 4px; font-size: 0.62rem; }
+    .prop-kotatsu { left: 104px; top: 124px; width: 76px; height: 62px; background: #9b2c2c; border: 3px solid #742a2a; border-radius: 12px; }
+    .prop-piano-bench { left: 98px; top: 294px; width: 68px; height: 15px; background: #805ad5; border: 1.5px solid #553c9a; border-radius: 999px; }
+    .prop-keyboard { left: 88px; top: 314px; width: 88px; height: 26px; background: #2d3748; border: 2px solid #1a202c; border-radius: 5px; align-items: flex-start; padding-top: 2px; font-size: 0.68rem; }
+
+    .prop-pool { left: 260px; top: 28px; width: 116px; height: 78px; background: linear-gradient(135deg, #4fd1c5, #319795); border: 3px solid #e6fffa; border-radius: 14px; }
+    .prop-pool-slide { left: 260px; top: 112px; width: 46px; height: 22px; background: #f6ad55; border: 1.5px solid #c05621; border-radius: 6px; font-size: 0.68rem; }
+    .prop-pool-lounger { left: 312px; top: 112px; width: 64px; height: 22px; background: #fefcbf; border: 1.5px solid #d69e2e; border-radius: 6px; font-size: 0.68rem; }
+    .prop-pool-massage { left: 260px; top: 140px; width: 116px; height: 28px; background: #e6fffa; border: 2px solid #38b2ac; border-radius: 8px; font-size: 0.72rem; }
+    .prop-greenhouse-flowers { left: 388px; top: 28px; width: 64px; height: 72px; background: #fed7e2; border: 2px solid #d53f8c; border-radius: 10px; font-size: 0.9rem; }
+    .prop-greenhouse-veggies { left: 458px; top: 28px; width: 64px; height: 72px; background: #c6f6d5; border: 2px solid #2f855a; border-radius: 10px; font-size: 0.9rem; }
+    .prop-jp-garden { left: 530px; top: 28px; width: 114px; height: 140px; background: #d4f1d8; border: 2px solid #48bb78; border-radius: 12px; }
+    .jp-pond { position: absolute; left: 14px; top: 12px; width: 86px; height: 54px; background: #63b3ed; border: 2px solid #90cdf4; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    .jp-bridge { position: absolute; left: 26px; bottom: 14px; width: 62px; height: 22px; background: #b7791f; border: 1.5px solid #744210; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; }
+    .prop-adventure { left: 260px; top: 184px; width: 384px; height: 178px; background: rgba(254, 243, 199, 0.55); border: 2px dashed #d69e2e; border-radius: 12px; }
+    .adv-climb { left: 272px; top: 202px; width: 106px; height: 144px; background: #fefcbf; border: 2px solid #b7791f; border-radius: 10px; font-size: 0.92rem; }
+    .adv-bridge { left: 388px; top: 202px; width: 130px; height: 62px; background: #fbd38d; border: 2px solid #9c4221; border-radius: 10px; font-size: 0.85rem; }
+    .adv-rope-tower { left: 528px; top: 202px; width: 104px; height: 62px; background: #faf089; border: 2px solid #975a16; border-radius: 10px; font-size: 0.85rem; }
+    .adv-zipline { left: 388px; top: 278px; width: 244px; height: 68px; background: #e9d8fd; border: 2px solid #6b46c1; border-radius: 10px; font-size: 0.92rem; }
+
+    .prop-hammock { left: 64px; top: 382px; width: 60px; height: 28px; background: #faf089; border: 2px solid #b7791f; border-radius: 14px; font-size: 0.72rem; }
+    .prop-massage { left: 130px; top: 380px; width: 44px; height: 32px; background: #e9d8fd; border: 2px solid #805ad5; border-radius: 8px; font-size: 0.72rem; }
+    .prop-daybed { left: 180px; top: 381px; width: 68px; height: 30px; background: #bee3f8; border: 2px solid #3182ce; border-radius: 8px; font-size: 0.72rem; }
+    .prop-minifridge { left: 254px; top: 381px; width: 28px; height: 30px; background: #e2e8f0; border: 2px solid #4a5568; border-radius: 6px; font-size: 0.66rem; }
+    .prop-cat-tower { left: 290px; top: 380px; width: 42px; height: 32px; background: #fef3c7; border: 2px solid #d97706; border-radius: 50%; font-size: 0.72rem; }
+    .prop-scratcher { left: 290px; top: 416px; width: 64px; height: 30px; background: #fde68a; border: 2px solid #b45309; border-radius: 8px; font-size: 0.72rem; }
+    .prop-cat-wheel { left: 360px; top: 380px; width: 54px; height: 66px; background: #dcfce7; border: 2px solid #16a34a; border-radius: 50%; font-size: 0.85rem; }
+    .prop-cat-bed-1 { left: 422px; top: 380px; width: 36px; height: 28px; background: #ffe4e6; border: 2px solid #e11d48; border-radius: 50%; font-size: 0.68rem; }
+    .prop-cat-bed-2 { left: 464px; top: 380px; width: 36px; height: 28px; background: #fce7f3; border: 2px dashed #db2777; border-radius: 50%; font-size: 0.66rem; }
+    .prop-window-perch { left: 422px; top: 414px; width: 88px; height: 32px; background: #e0f2fe; border: 2px solid #0284c7; border-radius: 8px; font-size: 0.72rem; }
+    .prop-litter-box { left: 520px; top: 380px; width: 58px; height: 58px; background: #f1f5f9; border: 2px solid #64748b; border-radius: 10px; font-size: 0.82rem; }
+
+    .prop-snack-cabinet { left: 14px; top: 28px; width: 40px; height: 40px; background: #fef3c7; border: 2px solid #b45309; border-radius: 8px; font-size: 0.76rem; }
+    .prop-mini-sofa { left: 14px; top: 78px; width: 44px; height: 74px; font-size: 0.76rem; }
+    .prop-coffee-table { left: 66px; top: 98px; width: 30px; height: 30px; background: #fde68a; border: 2px solid #92400e; border-radius: 50%; font-size: 0.68rem; }
+    .prop-long-bed { left: 112px; top: 32px; width: 104px; height: 128px; }
+    .prop-desk-pc { left: 228px; top: 36px; width: 74px; height: 56px; background: #e2e8f0; border: 2px solid #475569; border-radius: 8px; font-size: 0.82rem; }
+    .prop-fluffy-rug { left: 230px; top: 102px; width: 124px; height: 58px; background: #fdf2f8; border: 2px dashed #f472b6; border-radius: 999px; font-size: 0.82rem; }
+    .prop-bookshelf { left: 116px; top: 190px; width: 108px; height: 32px; background: #fed7aa; border: 2px solid #9a3412; border-radius: 7px; font-size: 0.76rem; }
+    .prop-projector-screen { left: 234px; top: 194px; width: 144px; height: 24px; background: #1e293b; border: 2px solid #94a3b8; border-radius: 5px; font-size: 0.72rem; }
+    .prop-bay-side-table { left: 372px; top: 56px; width: 28px; height: 28px; background: #fef9c3; border: 2px solid #ca8a04; border-radius: 50%; font-size: 0.66rem; }
+    .prop-bay-window { left: 414px; top: 24px; width: 126px; height: 112px; background: #ebf8ff; border: 2px solid #63b3ed; border-radius: 10px; font-size: 0.88rem; }
+
+    .prop-wardrobe { left: 14px; top: 262px; width: 38px; height: 76px; background: #fde68a; border: 2px solid #92400e; border-radius: 8px; font-size: 0.76rem; }
+    .prop-full-mirror { left: 60px; top: 266px; width: 22px; height: 68px; background: #f0f9ff; border: 2px solid #38bdf8; border-radius: 6px; font-size: 0.72rem; }
+    .prop-shower-stall { left: 116px; top: 250px; width: 80px; height: 52px; background: #e0f2fe; border: 2px solid #0284c7; border-radius: 8px; font-size: 0.78rem; }
+    .prop-toilet-stall { left: 204px; top: 250px; width: 74px; height: 52px; background: #f8fafc; border: 2px solid #64748b; border-radius: 8px; font-size: 0.78rem; }
+    .prop-bath-rug { left: 116px; top: 318px; width: 162px; height: 54px; background: #fdf2f8; border: 2px dashed #ec4899; border-radius: 999px; font-size: 0.78rem; }
+    .prop-hotel-sink { left: 116px; top: 406px; width: 242px; height: 40px; background: #ffffff; border: 2.5px solid #94a3b8; border-radius: 10px; gap: 28px; font-size: 0.78rem; }
+    .prop-onsen { left: 392px; top: 274px; width: 142px; height: 156px; background: linear-gradient(145deg, #90cdf4, #4299e1); border: 3px solid #cbd5e0; border-radius: 18px; }
+
+    .stair-badge { position: absolute; right: 14px; bottom: 12px; background: #8b5cf6; color: #fff; border: 2px solid #ddd6fe; border-radius: 8px; padding: 3px 7px; font-size: 0.62rem; font-weight: 700; z-index: 4; }
+
+    .entity {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: left 0.55s ease, top 0.55s ease;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+      border: 2px solid #ffffff;
+    }
+
+    .avatar.human { background: #f687b3; }
+    .avatar.cat-shibao { background: #fbd38d; width: 20px; height: 20px; font-size: 0.72rem; }
+    .avatar.cat-guoguo { background: #4a5568; width: 23px; height: 23px; font-size: 0.78rem; }
+
+    .entity-name {
+      margin-top: 2px;
+      font-size: 0.6rem;
+      background: rgba(16, 21, 28, 0.82);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .speech-bubble {
+      margin-bottom: 3px;
+      background: #ffffff;
+      color: #1a202c;
+      font-size: 0.62rem;
+      padding: 2px 6px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      max-width: 215px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-stack.hidden {
+      display: none;
+    }
+
+    .collapsed-dock {
+      display: none;
+    }
+
+    .drawer-collapsed .collapsed-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 10px 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .dock-expand-btn {
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+      padding: 12px 7px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 1020px) {
+      .drawer-collapsed .collapsed-dock {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+
+      .dock-expand-btn {
+        writing-mode: horizontal-tb;
+        letter-spacing: normal;
+        padding: 7px 12px;
+      }
+    }
+
+    .side-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .side-card h2 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .monitor-box {
+      background: #0b1016;
+      border: 1px solid #2d3e52;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #cbd5e0;
+    }
+
+    .daily-bulletin-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      font-size: 0.79rem;
+      line-height: 1.48;
+      color: #e0f2fe;
+    }
+
+    .bulletin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .bulletin-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(125, 211, 252, 0.16);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .mini-inline-btn {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-sub);
+    }
+
+    .event-card-inline {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(246, 173, 85, 0.09);
+      border: 1px solid rgba(246, 173, 85, 0.35);
+      font-size: 0.79rem;
+      line-height: 1.48;
+    }
+
+    .event-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fbd38d;
+      background: rgba(246, 173, 85, 0.16);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+    }
+
+    .event-followup {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(246, 173, 85, 0.25);
+      color: #a7f3d0;
+    }
+
+    .weather-strip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(159, 176, 196, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .custom-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.82rem;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-row label {
+      color: var(--text-sub);
+      font-size: 0.76rem;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #0f1620;
+      color: var(--text-main);
+      border: 1px solid #35475e;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      outline: none;
+      font-family: inherit;
+      user-select: text;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .custom-step-box {
+      display: none;
+      margin-top: 4px;
+    }
+
+    .custom-step-box.visible {
+      display: block;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .form-actions button.primary {
+      flex: 1;
+    }
+
+    .helper-note {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      line-height: 1.38;
+    }
+
+    .log-list {
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+
+    .log-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--accent);
+      padding: 7px 9px;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.42;
+    }
+
+    .log-item.outside {
+      border-left-color: var(--accent-warm);
+      background: rgba(246, 173, 85, 0.06);
+    }
+
+    .log-item.bulletin {
+      border-left-color: #7dd3fc;
+      background: rgba(125, 211, 252, 0.06);
+    }
+
+    .log-time {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.74rem;
+      margin-right: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-item.outside .log-time {
+      color: var(--accent-warm);
+    }
+
+    .log-item.bulletin .log-time {
+      color: #7dd3fc;
+    }
+
+    .log-followup {
+      display: block;
+      margin-top: 4px;
+      color: #a7f3d0;
+      font-size: 0.77rem;
+    }
+
+    .json-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 15, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .json-modal-backdrop.open {
+      display: flex;
+    }
+
+    .json-modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .json-modal h3 {
+      margin: 0;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .json-modal textarea {
+      min-height: 210px;
+      user-select: text;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+
+    .json-status {
+      font-size: 0.78rem;
+      color: var(--accent);
+      min-height: 18px;
+    }
+    .log-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .log-tab-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #4a5568;
+      background: #252e3f;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .log-tab-btn.active {
+      background: #6ee7b7;
+      color: #0f172a;
+      border-color: #6ee7b7;
+    }
+
+    .log-panel {
+      display: none;
+    }
+
+    .log-panel.active {
+      display: block;
+    }
+    .msg-item, .quest-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .msg-sender {
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-right: 6px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .quest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .quest-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .quest-badge.help { background: #065f46; color: #a7f3d0; }
+    .quest-badge.loot { background: #1e40af; color: #bfdbfe; }
+    .quest-badge.punish { background: #7f1d1d; color: #fecaca; }
+
+    .quest-action-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quest-action-btn:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .quest-action-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .side-card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+
+    .log-tabs {
+      display: flex !important;
+      flex-direction: row !important;
+      width: 100% !important;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .log-tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 6px 8px;
+      white-space: nowrap;
+    }
+
+    .log-panel {
+      width: 100% !important;
+    }
+    .side-card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+
+    #logTabs.log-tabs {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      margin-bottom: 10px !important;
+      gap: 6px !important;
+    }
+
+    #logTabs .log-tab-btn {
+      flex: 1 1 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: 32px !important;
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+      line-height: 1.2 !important;
+      align-self: flex-start !important;
+    }
+
+    .log-panel {
+      width: 100% !important;
+      flex: 1 1 auto !important;
+    }
+    .side-card {
+      display: block !important;
+    }
+
+    #logTabs.log-tabs {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      width: 100% !important;
+      height: auto !important;
+      margin: 8px 0 10px 0 !important;
+      gap: 6px !important;
+    }
+
+    #logTabs .log-tab-btn {
+      flex: 1 1 0 !important;
+      width: auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: 32px !important;
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+      line-height: 1.2 !important;
+    }
+
+    .log-panel {
+      display: none;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .log-panel.active {
+      display: block !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-bar">
+      <div class="title-group">
+        <h1>🏠 末世無敵安全屋觀察日記｜微縮娃娃屋版</h1>
+        <div class="subtitle">香氛＆歌單氛圍 · 月度末世輪替 · 每日外界速報 · 9:1 地球盲盒</div>
+      </div>
+      <div class="status-pills">
+        <div class="pill">🕒 時間：<strong id="clockLabel">--:-- · --</strong></div>
+        <div class="pill">⚡ 流速：<strong id="speedBadge">1x 同步</strong></div>
+        <div class="pill clickable-pill apoc-pill" id="apocPillBtn" title="點此立即切換另一種末世類型（每 30 天也會自動輪替）">
+          ☄️ 末世：<strong id="apocTypeLabel">🌊 大洪水末世（第 1/30 天）</strong>
+        </div>
+        <div class="pill">❄️ 屋內：<strong>17°C 恆溫</strong></div>
+        <div class="pill clickable-pill scent-pill" id="scentPillBtn" title="點此切換室內香氛蠟燭">
+          🕯️ 香氛：<strong id="scentLabel">冬日雪松</strong>
+        </div>
+        <div class="pill clickable-pill music-pill" id="musicPillBtn" title="點此切換背景播放清單">
+          🎵 歌單：<strong id="musicLabel">日系 lo-fi</strong>
+        </div>
+        <div class="pill">🌡️ 屋外：<strong id="outsideTempLabel">22°C</strong></div>
+        <div class="pill">🌦️ 天氣：<strong id="outsideWeatherLabel">微風</strong></div>
+        <div class="pill">🐾 步數：<strong id="stepCount">0</strong> / 1000</div>
+        <div class="pill">🧭 窗向：<strong id="facingLabel">東南向</strong></div>
+      </div>
+    </header>
+
+    <div class="main-grid" id="mainGrid">
+      <section class="stage-card">
+        <div class="stage-toolbar">
+          <div class="btn-row">
+            <div class="floor-tabs" role="tablist">
+              <button class="tab-btn active" id="tabF1" data-floor="1">1F 一樓</button>
+              <button class="tab-btn" id="tabF2" data-floor="2">2F 二樓</button>
+            </div>
+            <button id="speedToggleBtn">⏱️ 切至 60x 加速</button>
+            <button class="primary" id="moveHouseBtn" disabled>🚀 消耗 1000 步轉移安全屋</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="exportJsonBtn">📤 匯出 JSON</button>
+            <button type="button" id="importJsonBtn">📥 匯入 JSON</button>
+            <button type="button" id="toggleDrawerTopBtn">🎛️ 收合調整／新增</button>
+            <button type="button" id="rotateBtn">🔄 旋轉 90°</button>
+            <button type="button" id="autoScaleBtn">🔍 自動縮放</button>
+            <button type="button" id="zoomOutBtn">-</button>
+            <button type="button" id="zoomInBtn">+</button>
+          </div>
+        </div>
+
+        <div class="viewport-wrapper" id="viewportWrapper">
+          <div class="scale-holder" id="scaleHolder">
+            <!-- 一樓 Tab -->
+            <div class="floor-block active" id="blockF1">
+              <div class="floor-label">
+                <span>1F｜餐廚・泳池/溫室/冒險區・南面 Catio 窗景</span>
+                <span class="compass-badge">南 Catio 落地窗 / 餐廚東落地窗</span>
+              </div>
+              <div class="floor-1" id="floor1">
+                <div class="f1-kitchen-zone"></div>
+                <div class="f1-kitchen-east-window" title="1F 餐廚東側落地窗"></div>
+
+                <div class="prop prop-breakfast-nook" title="Breakfast Nook">
+                  <span>🛋️</span>
+                  <span class="round-stool-a"></span>
+                  <span class="round-stool-b"></span>
+                </div>
+                <div class="prop prop-boba-bar" title="無限珍奶吧">🧋</div>
+                <div class="prop prop-fridge" title="冰箱">🧊</div>
+                <div class="prop prop-counter" title="水槽中島">🚰</div>
+                <div class="prop prop-appliances" title="烤箱・微波爐・熱水壺">
+                  <span>🍞</span>
+                  <span>☕</span>
+                </div>
+                <div class="prop prop-kotatsu" title="Kotatsu 日式暖桌">
+                  <span class="kotatsu-quilt">🔥</span>
+                </div>
+                <div class="prop prop-piano-bench" title="琴椅"></div>
+                <div class="prop prop-keyboard" title="電子琴">
+                  <span>🎶</span>
+                  <span class="piano-keys"></span>
+                </div>
+
+                <div class="f1-east-zone"></div>
+                <div class="prop prop-pool" title="23°C 泳池">
+                  <span class="water-ripple">🏊</span>
+                </div>
+                <div class="prop prop-pool-slide" title="泳池溜滑梯">🛝</div>
+                <div class="prop prop-pool-lounger" title="泳池躺椅">🛋️</div>
+                <div class="prop prop-pool-massage" title="水療按摩區">🫧</div>
+
+                <div class="prop prop-greenhouse-flowers" title="溫室花圃區">🌸</div>
+                <div class="prop prop-greenhouse-veggies" title="溫室蔬菜區">🥬</div>
+
+                <div class="prop prop-jp-garden" title="日式小庭園">
+                  <span class="jp-pond" title="小魚池">🐟</span>
+                  <span class="jp-bridge" title="小橋">🌉</span>
+                </div>
+
+                <div class="prop prop-adventure" title="迷你體能冒險區"></div>
+                <div class="prop adv-climb" title="繩索攀爬架">🪢</div>
+                <div class="prop adv-bridge" title="繩索吊橋">🌉</div>
+                <div class="prop adv-rope-tower" title="攀爬網台">🧗</div>
+                <div class="prop adv-zipline" title="室內溜索滑道">🎢</div>
+
+                <div class="f1-catio-zone"></div>
+                <div class="f1-catio-south-window" title="1F Catio 南面全景落地窗"></div>
+                <div class="front-door" title="西南門">🚪 西南</div>
+                <div class="prop prop-hammock" title="吊床">🪢</div>
+                <div class="prop prop-massage" title="按摩椅">💺</div>
+                <div class="prop prop-daybed" title="觀景臥榻">🛌</div>
+                <div class="prop prop-minifridge" title="氣泡飲小冰箱">🥤</div>
+                <div class="prop prop-cat-tower" title="造型跳台">🌴</div>
+                <div class="prop prop-scratcher" title="貓抓板">🪵</div>
+                <div class="prop prop-cat-wheel" title="跑跑滾輪">🎡</div>
+                <div class="prop prop-cat-bed-1" title="貓窩 A">🪺</div>
+                <div class="prop prop-cat-bed-2" title="貓窩 B">🪺</div>
+                <div class="prop prop-window-perch" title="掛窗貓床">🪟</div>
+                <div class="prop prop-litter-box" title="貓砂盆">🧻</div>
+
+                <div class="stair-badge" title="往 2F">2F ↑</div>
+              </div>
+            </div>
+
+            <!-- 二樓 Tab -->
+            <div class="floor-block" id="blockF2">
+              <div class="floor-label">
+                <span>2F｜主臥・浴室・東側窗景・東南半露天溫泉</span>
+                <span class="compass-badge">東側開窗 / 溫泉半開放</span>
+              </div>
+              <div class="floor-2" id="floor2">
+                <div class="f2-bedroom-zone"></div>
+                <div class="f2-bath-zone"></div>
+                <div class="f2-east-window" title="2F 東側整面窗戶"></div>
+
+                <div class="prop prop-snack-cabinet" title="零食飲料櫃">🍪</div>
+                <div class="prop sofa-furniture prop-mini-sofa" title="臥室小沙發">
+                  <span class="sofa-backrest"></span>
+                  <span class="sofa-arm-top"></span>
+                  <span class="sofa-arm-bot"></span>
+                  <span style="position:relative; z-index:2; margin-left:6px;">🛋️</span>
+                </div>
+                <div class="prop prop-coffee-table" title="茶几">☕</div>
+                <div class="prop bed-furniture prop-long-bed" title="加長版雲朵大床（17°C）">
+                  <span class="bed-headboard"></span>
+                  <span class="bed-pillow-l"></span>
+                  <span class="bed-pillow-r"></span>
+                  <span class="bed-duvet">☁️</span>
+                </div>
+                <div class="prop prop-desk-pc" title="書桌＋電腦">💻</div>
+                <div class="prop prop-fluffy-rug" title="毛茸茸貓咪打滾地毯">🧶</div>
+                <div class="prop prop-bookshelf" title="書架">📚</div>
+                <div class="prop prop-projector-screen" title="可收放投影幕">🎬</div>
+                <div class="prop prop-bay-side-table" title="飲料小桌">🥤</div>
+                <div class="prop prop-bay-window" title="Bay Window 閱讀角">📖</div>
+
+                <div class="prop prop-wardrobe" title="衣櫃">👗</div>
+                <div class="prop prop-full-mirror" title="全身鏡">🪞</div>
+                <div class="prop prop-shower-stall" title="淋浴隔間">🚿</div>
+                <div class="prop prop-toilet-stall" title="馬桶隔間">🚽</div>
+                <div class="prop prop-bath-rug" title="浴室毛茸茸地毯">🧶</div>
+                <div class="prop prop-hotel-sink" title="高級飯店超寬洗手台">
+                  <span>✨</span>
+                  <span>✨</span>
+                </div>
+                <div class="prop prop-onsen" title="東南窗邊半露天溫泉">
+                  <span class="water-ripple">♨️</span>
+                </div>
+
+                <div class="stair-badge" title="往 1F">1F ↓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" style="display:none;">
+        <div class="collapsed-dock" id="collapsedDock">
+          <span style="font-size:0.75rem; color:var(--text-sub);">🎛️＋</span>
+          <button type="button" class="primary dock-expand-btn" id="expandDrawerBtn">展開調整／新增</button>
+        </div>
+
+        <div class="drawer-stack" id="drawerStack">
+          <div class="side-card">
+            <h2>
+              <span>🎛️ 動作時長・步數・隨機細節調整</span>
+              <div class="btn-row">
+                <button type="button" class="subtle" id="resetAllDefaultsBtn">還原預設</button>
+                <button type="button" class="subtle" id="collapseDrawerBtn">收合</button>
+              </div>
+            </h2>
+            <form class="custom-form" id="tuneActionForm">
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="tuneRole">對象</label>
+                  <select id="tuneRole">
+                    <option value="me">屋主</option>
+                    <option value="cat">貓咪（士堡＆果果）</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="tuneActionSelect">選擇動作</label>
+                  <select id="tuneActionSelect"></select>
+                </div>
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="tuneMinMin">最短停留（分）</label>
+                  <input type="number" id="tuneMinMin" min="1" max="1440" required />
+                </div>
+                <div class="field-row">
+                  <label for="tuneMaxMin">最長停留（分）</label>
+                  <input type="number" id="tuneMaxMin" min="1" max="1440" required />
+                </div>
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="tuneStepPreset">增加步數設定</label>
+                  <select id="tuneStepPreset">
+                    <option value="1-100">1～100 步</option>
+                    <option value="101-300">101～300 步</option>
+                    <option value="301-500">301～500 步</option>
+                    <option value="500+">500+ 步（550 步）</option>
+                    <option value="custom">自訂確切步數</option>
+                  </select>
+                  <div class="custom-step-box" id="tuneCustomStepBox">
+                    <input type="number" id="tuneCustomStepVal" min="0" max="5000" placeholder="輸入步數（例如 250）" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <label for="tuneFreq">出現頻率</label>
+                  <select id="tuneFreq">
+                    <option value="high">常做（高頻率）</option>
+                    <option value="medium">偶爾做（中頻率）</option>
+                    <option value="low">很少做（低頻率）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <label for="tuneSpeech">氣泡台詞（可用 {item} 帶入隨機菜單）</label>
+                <input type="text" id="tuneSpeech" required />
+              </div>
+
+              <div class="field-row">
+                <label for="tuneVariants">隨機細節／菜單清單（用「、」或「,」分隔，可留空）</label>
+                <input type="text" id="tuneVariants" placeholder="例如：黑糖珍珠鮮奶、冰烏龍奶茶、草莓可頌" />
+              </div>
+
+              <div class="helper-note" id="tuneQuickHint">
+                填入菜單清單後，每次做這個動作都會隨機抽一項顯示在氣泡與日誌！
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary">💾 儲存此動作調整</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="side-card">
+            <h2>
+              <span>＋ 加入新動作（支援隨機菜單）</span>
+            </h2>
+            <form class="custom-form" id="customActionForm">
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="targetRole">對象</label>
+                  <select id="targetRole">
+                    <option value="me">屋主</option>
+                    <option value="cat">貓咪（士堡＆果果）</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="locationPreset">地點</label>
+                  <select id="locationPreset"></select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <label for="actionLabel">動作名稱</label>
+                <input type="text" id="actionLabel" placeholder="例如：吃早餐、吃下午茶點心" required />
+              </div>
+
+              <div class="field-row">
+                <label for="actionVariants">隨機菜單／具體內容清單（用「、」或「,」分隔，可留空）</label>
+                <input type="text" id="actionVariants" placeholder="例如：厚蛋起司吐司、鮪魚玉米蛋餅、草莓可頌配冰拿鐵" />
+              </div>
+
+              <div class="field-row">
+                <label for="actionSpeech">氣泡台詞（可用 {item} 代表抽到的品項，可留空）</label>
+                <input type="text" id="actionSpeech" placeholder="例如：今天吃{item}，好幸福～" />
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="actionDuration">時長（生活分鐘）</label>
+                  <select id="actionDuration">
+                    <option value="short">隨手一下（5 分鐘）</option>
+                    <option value="medium" selected>待一陣子（20 分鐘）</option>
+                    <option value="long">長待放鬆（60～120 分鐘）</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="actionFreq">頻率</label>
+                  <select id="actionFreq">
+                    <option value="high">常做（高頻率）</option>
+                    <option value="medium" selected>偶爾做（中頻率）</option>
+                    <option value="low">很少做（低頻率）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="actionTimeSlot">適合時段</label>
+                  <select id="actionTimeSlot">
+                    <option value="any" selected>任何時候</option>
+                    <option value="morning">早上</option>
+                    <option value="noon">中午</option>
+                    <option value="afternoon">下午</option>
+                    <option value="evening">晚上／睡前</option>
+                    <option value="night">深夜／睡覺</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="actionStepPreset">增加步數設定</label>
+                  <select id="actionStepPreset">
+                    <option value="1-100" selected>1～100 步</option>
+                    <option value="101-300">101～300 步</option>
+                    <option value="301-500">301～500 步</option>
+                    <option value="500+">500+ 步（550 步）</option>
+                    <option value="custom">自訂確切步數</option>
+                  </select>
+                  <div class="custom-step-box" id="actionCustomStepBox">
+                    <input type="number" id="actionCustomStepVal" min="0" max="5000" placeholder="輸入步數（例如 180）" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary">✨ 加入動作</button>
+              </div>
+            </form>
+          </div>
+
+              <div class="field-row">
+                <label for="actionVariants">隨機菜單／具體內容清單（用「、」或「,」分隔，可留空）</label>
+                <input type="text" id="actionVariants" placeholder="例如：厚蛋起司吐司、鮪魚玉米蛋餅、草莓可頌配冰拿鐵" />
+              </div>
+
+              <div class="field-row">
+                <label for="actionSpeech">氣泡台詞（可用 {item} 代表抽到的品項，可留空）</label>
+                <input type="text" id="actionSpeech" placeholder="例如：今天吃{item}，好幸福～" />
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field-row">
+                  <label for="actionDuration">時長（生活分鐘）</label>
+                  <select id="actionDuration">
+                    <option value="short">隨手一下（5 分鐘）</option>
+                    <option value="medium" selected>待一陣子（20 分鐘）</option>
+                    <option value="long">長待放鬆（60～120 分鐘）</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="actionFreq">頻率</label>
+                  <select id="actionFreq">
+                    <option value="high">常做（高頻率）</option>
+                    <option value="medium" selected>偶爾做（中頻率）</option>
+                    <option value="low">很少做（低頻率）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <label for="actionStepPreset">增加步數設定</label>
+                <select id="actionStepPreset">
+                  <option value="1-100" selected>1～100 步</option>
+                  <option value="101-300">101～300 步</option>
+                  <option value="301-500">301～500 步</option>
+                  <option value="500+">500+ 步（550 步）</option>
+                  <option value="custom">自訂確切步數</option>
+                </select>
+                <div class="custom-step-box" id="actionCustomStepBox">
+                  <input type="number" id="actionCustomStepVal" min="0" max="5000" placeholder="輸入步數（例如 180）" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary">✨ 加入動作</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="side-card">
+            <h2>
+              <span>＋ 自訂末世事件（事件＋後續）</span>
+            </h2>
+            <form class="custom-form" id="customEventForm">
+              <div class="field-row">
+                <label for="eventCategory">事件類型</label>
+                <select id="eventCategory">
+                  <option value="門外騷擾／災難">門外騷擾／極端災難（純吃瓜）</option>
+                  <option value="隱形助人">隱形助人／物資空投</option>
+                  <option value="水下撈寶">水面下撈寶／廢墟尋寶</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="eventText">事件發生經過</label>
+                <input type="text" id="eventText" placeholder="例如：隔壁大媽在門外開直播哭窮想討物資" required />
+              </div>
+              <div class="field-row">
+                <label for="eventFollowup">後續結果</label>
+                <input type="text" id="eventFollowup" placeholder="例如：結界靜音隔絕，大媽喊到沒電只好悻悻離開" required />
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="primary">🌪️ 加入末世事件庫</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h2>
+            <span>📡 門外監視器＆每日速報</span>
+            <button type="button" class="subtle" id="triggerEventNowBtn">🎲 抽突發事件</button>
+          </h2>
+          <div class="monitor-box">
+            <div style="font-size:0.75rem; color:var(--accent); margin-bottom:4px;" id="locationBadge">陸地盲盒 · 24.1°N, 121.6°E</div>
+            <div id="outsideMonitor">
+              安全屋結界與 17°C 恆溫系統運作中，門外環境完全隔絕。
+            </div>
+
+            <div class="daily-bulletin-box" id="dailyBulletinBox">
+              <div class="bulletin-header">
+                <span class="bulletin-badge" id="bulletinBadge">📰 每日末世速報</span>
+                <button type="button" class="mini-inline-btn" id="refreshBulletinBtn">🔄 換一則速報</button>
+              </div>
+              <div id="dailyBulletinText">外頭風平浪靜，安全屋結界穩定運作中。</div>
+            </div>
+
+            <div class="event-card-inline" id="latestEventCard" style="display:none;"></div>
+            <div class="weather-strip">
+              <span>安全屋外溫度：<strong id="monitorTemp">22°C</strong></span>
+              <span>天氣：<strong id="monitorWeather">微風</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h2>
+            <span>📜 安全屋即時日誌</span>
+            <button type="button" class="subtle" id="clearLogBtn">清空日誌</button>
+          </h2>
+
+          <!-- 【超簡單版】安全屋日誌區：上面小標籤、下面內容 -->
+<div id="myCleanSafeLogBox" style="width:100%; box-sizing:border-box; margin-top:10px; font-family:sans-serif;">
+  <!-- 1. 最上面：三個小標籤（橫排） -->
+  <div style="display:flex; gap:6px; margin-bottom:8px; width:100%;">
+    <button type="button" id="cleanTab-life" onclick="cleanSwitchTab('life')"
+      style="flex:1; padding:6px 4px; font-size:12px; font-weight:bold; border-radius:8px; border:1px solid #475569; background:#6ee7b7; color:#0f172a; cursor:pointer;">
+      生活紀錄
+    </button>
+    <button type="button" id="cleanTab-contacts" onclick="cleanSwitchTab('contacts')"
+      style="flex:1; padding:6px 4px; font-size:12px; font-weight:bold; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer;">
+      家人朋友訊息
+    </button>
+    <button type="button" id="cleanTab-quests" onclick="cleanSwitchTab('quests')"
+      style="flex:1; padding:6px 4px; font-size:12px; font-weight:bold; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer;">
+      每日任務
+    </button>
+  </div>
+
+  <!-- 2. 下面：生活紀錄 -->
+  <div id="cleanPanel-life" style="display:block; width:100%; background:rgba(15,23,42,0.55); border:1px solid #334155; border-radius:8px; padding:10px; color:#e2e8f0; font-size:12px; box-sizing:border-box;">
+    <div style="color:#94a3b8; font-size:11px; margin-bottom:6px;">📖 這裡會記錄日常與出動任務結果</div>
+    <div id="cleanLifeEntries">
+      <div style="padding:6px 0; border-bottom:1px solid rgba(148,163,184,0.2);">✨ 安全屋系統就緒，室內 17°C 涼爽舒適。</div>
+    </div>
+  </div>
+
+<!-- 3. 下面：家人朋友訊息 -->
+<div id="cleanPanel-contacts" style="display:none; width:100%; background:rgba(15,23,42,0.55); border:1px solid #334155; border-radius:8px; padding:10px; color:#e2e8f0; font-size:12px; box-sizing:border-box;">
+  <div style="color:#94a3b8; font-size:11px; margin-bottom:6px;">📞 大家都平安</div>
+  <div id="familyContactsList"></div>
+</div>
+    
+
+<!-- 4. 下面：每日任務 -->
+<div id="cleanPanel-quests" style="display:none; width:100%; background:rgba(15,23,42,0.55); border:1px solid #334155; border-radius:8px; padding:10px; color:#e2e8f0; font-size:12px; box-sizing:border-box;">
+  <div style="color:#94a3b8; font-size:11px; margin-bottom:6px;">🎯 今日三選</div>
+  <div id="dailyQuestsList"></div>
+</div>
+</div>
+<!-- 角色一鍵載入區（直接貼上即可） -->
+<div id="quickCharBox" style="display:none; margin-top:10px; padding:10px; border-radius:8px; background:rgba(15,23,42,0.55); border:1px solid #334155; font-size:12px; color:#e2e8f0; box-sizing:border-box;">
+  <div style="color:#94a3b8; font-size:11px; margin-bottom:6px;">🎭 點角色一鍵載入行為設定（會自動記在這個瀏覽器裡）</div>
+
+  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+    <button type="button" onclick="quickLoadChar('owner')"
+      style="padding:5px 8px; font-size:11px; font-weight:bold; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer;">
+      🏠 屋主
+    </button>
+    <button type="button" onclick="quickLoadChar('cat')"
+      style="padding:5px 8px; font-size:11px; font-weight:bold; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer;">
+      🐱 貓咪
+    </button>
+    <button type="button" onclick="quickLoadChar('friend')"
+      style="padding:5px 8px; font-size:11px; font-weight:bold; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer;">
+      🎒 探險夥伴
+    </button>
+  </div>
+  <!-- 後面原本的內容也會跟著藏起來，直到這個 div 結束 -->
+</div>
+
+<script>
+(function () {
+  var CHAR_DATA = {
+    owner: {
+      label: "🏠 屋主設定",
+      items: [
+        "在 17°C 安全屋裡喝冰飲、看小說休息",
+        "確認門窗與防護系統運作正常",
+        "替貓咪準備好份量剛好的餐點與點心"
+      ]
+    },
+    cat: {
+      label: "🐱 貓咪設定",
+      items: [
+        "端正坐好盯著窗外看",
+        "在安全屋裡巡邏一圈後找舒服的地方窩著",
+        "吃飽後認真舔毛洗臉"
+      ]
+    },
+    friend: {
+      label: "🎒 探險夥伴設定",
+      items: [
+        "回報外圍狀況並分享新發現的物資線索",
+        "在安全屋裡烤地瓜或煮熱茶歇腳",
+        "幫忙整理補給清單"
+      ]
+    }
+  };
+
+  var SAVE_KEY = "dollhouse_quick_char_v1";
+
+  function showChar(data) {
+    var titleEl = document.getElementById("quickCharTitle");
+    var listEl = document.getElementById("quickCharBehaviors");
+    if (!titleEl || !listEl || !data) return;
+
+    titleEl.textContent = data.label;
+    listEl.innerHTML = "";
+    data.items.forEach(function (act) {
+      var div = document.createElement("div");
+      div.style.cssText = "padding:4px 0; border-bottom:1px solid rgba(148,163,184,0.18);";
+      div.textContent = "・" + act;
+      listEl.appendChild(div);
+    });
+  }
+
+  window.quickLoadChar = function (key) {
+    var data = CHAR_DATA[key];
+    if (!data) return;
+    showChar(data);
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  };
+
+  try {
+    var saved = localStorage.getItem(SAVE_KEY);
+    if (saved) {
+      showChar(JSON.parse(saved));
+    }
+  } catch (e) {}
+})();
+</script>
+
+<!-- 放在 #myCleanSafeLogBox 日誌區的下面 -->
+<script>
+  const CLEAN_LIFE_STORAGE_KEY = "safeHouseCleanLifeLogs_v1";
+  const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+  
+  let cleanLifeLogs = [];
+  
+  function pruneOldCleanLifeLogs(logs) {
+    const now = Date.now();
+    return logs.filter(function (item) {
+      return item && typeof item.ts === "number" && (now - item.ts) <= TWENTY_FOUR_HOURS_MS;
+    });
+  }
+  
+  function formatCurrentClock() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return hh + ":" + mm;
+  }
+  
+  function saveAndRenderCleanLifeLogs() {
+    cleanLifeLogs = pruneOldCleanLifeLogs(cleanLifeLogs);
+    try {
+      localStorage.setItem(CLEAN_LIFE_STORAGE_KEY, JSON.stringify(cleanLifeLogs));
+    } catch (e) {}
+  
+    const box = document.getElementById("cleanLifeEntries");
+    if (!box) return;
+  
+    if (cleanLifeLogs.length === 0) {
+      box.innerHTML = '<div style="padding:6px 0; color:#94a3b8;">目前沒有最近 24 小時內的新紀錄。</div>';
+      return;
+    }
+  
+    box.innerHTML = cleanLifeLogs
+      .slice()
+      .reverse()
+      .map(function (item) {
+        return (
+          '<div style="padding:6px 0; border-bottom:1px solid rgba(148,163,184,0.2);">' +
+          '<span style="color:#6ee7b7; margin-right:6px;">[' + item.timeText + ']</span>' +
+          '<span>' + item.text + '</span>' +
+          '</div>'
+        );
+      })
+      .join("");
+  }
+  
+  function addCleanLifeLog(text) {
+    if (!text) return;
+    cleanLifeLogs = pruneOldCleanLifeLogs(cleanLifeLogs);
+    cleanLifeLogs.push({
+      ts: Date.now(),
+      timeText: formatCurrentClock(),
+      text: text
+    });
+    saveAndRenderCleanLifeLogs();
+  }
+  
+  function initCleanLifeLogs() {
+    try {
+      const raw = localStorage.getItem(CLEAN_LIFE_STORAGE_KEY);
+      if (raw) {
+        cleanLifeLogs = pruneOldCleanLifeLogs(JSON.parse(raw));
+      }
+    } catch (e) {
+      cleanLifeLogs = [];
+    }
+  
+    if (cleanLifeLogs.length === 0) {
+      cleanLifeLogs.push({
+        ts: Date.now(),
+        timeText: formatCurrentClock(),
+        text: "✨ 安全屋系統就緒，室內 17°C 涼爽舒適。"
+      });
+    }
+    saveAndRenderCleanLifeLogs();
+  }
+  
+  function cleanSwitchTab(name) {
+    var names = ["life", "contacts", "quests"];
+    for (var i = 0; i < names.length; i++) {
+      var k = names[i];
+      var btn = document.getElementById("cleanTab-" + k);
+      var panel = document.getElementById("cleanPanel-" + k);
+      var active = (k === name);
+      if (btn) {
+        btn.style.background = active ? "#6ee7b7" : "#1e293b";
+        btn.style.color = active ? "#0f172a" : "#f8fafc";
+      }
+      if (panel) {
+        panel.style.display = active ? "block" : "none";
+      }
+    }
+  }
+  
+  function cleanDoQuest(btn, text) {
+    btn.disabled = true;
+    btn.textContent = "✅ 已完成";
+    addCleanLifeLog("📌 " + text);
+  }
+  
+  initCleanLifeLogs();
+  </script>
+
+  <!-- 匯出／匯入 JSON 視窗 -->
+  <div class="json-modal-backdrop" id="jsonModalBackdrop" role="dialog" aria-modal="true">
+    <div class="json-modal">
+      <h3>
+        <span id="jsonModalTitle">JSON 備份</span>
+        <button type="button" class="subtle" id="closeJsonModalBtn">關閉</button>
+      </h3>
+      <div class="helper-note" id="jsonModalDesc"></div>
+      <div class="btn-row" id="jsonFileRow" style="display:none;">
+        <input type="file" id="jsonFileInput" accept=".json,application/json" />
+      </div>
+      <textarea id="jsonTextarea" spellcheck="false" placeholder="在此貼上 JSON 備份內容..."></textarea>
+      <div class="json-status" id="jsonStatus"></div>
+      <div class="form-actions" id="jsonModalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    const ACTION_OVERRIDES_KEY = "safe_house_action_overrides_v2";
+    const CUSTOM_ACTIONS_KEY = "safe_house_custom_actions_v2";
+    const CUSTOM_EVENTS_KEY = "safe_house_custom_events_v1";
+    const SAVE_STATE_KEY = "safe_house_sim_state_v5";
+    const DRAWER_COLLAPSED_KEY = "safe_house_drawer_collapsed_v1";
+    const MOVE_COST_STEPS = 1000;
+    const DIRECTIONS = ["東南向", "西南向", "西北向", "東北向"];
+
+    const EVENT_INTERVAL_SIM_SEC = 16 * 3600;
+    const DAY_SIM_SEC = 24 * 3600;
+    const AMBIENCE_INTERVAL_SIM_SEC = 4 * 3600;
+    const APOCALYPSE_CYCLE_DAYS = 30;
+
+    const SCENT_CANDLES = [
+      "冬日雪松",
+      "藍色夏威夷",
+      "白茶無花果",
+      "雨後檜木",
+      "海鹽沙灘",
+      "烤焦糖布丁",
+      "桂花烏龍",
+      "麗禧檸檬草",
+      "清甜柚子花",
+      "下午的咖啡館",
+      "草苺蛋糕",
+      "沁涼夏夜",
+      "迷霧燈塔",
+      "魅惑探戈",
+      "玫瑰心情",
+      "櫻花小徑",
+      "暖暖香草糖",
+      "星空遐想",
+      "檸檬水蜜桃",
+      "林間暮色",
+      "秋日清晨",
+      "林中溫泉",
+      "薰衣草晚安"
+    ];
+
+    const MUSIC_PLAYLISTS = [
+      "日系 lo-fi",
+      "雨天爵士",
+      "深夜鋼琴",
+      "海浪白噪音",
+      "溫暖民謠",
+      "空靈森林",
+      "咖啡館輕音樂",
+      "Road Trip Music",
+      "90年代",
+      "Baldur's Gate 3 BGM",
+      "Skyrim BGM",
+      "輕快偶像",
+      "韓系舞曲",
+      "卡拉OK歌單",
+      "Jam Project合輯",
+      "奇幻酒館",
+      "魔戒配樂",
+      "管樂歌單",
+      "合唱歌單",
+      "High School Blues",
+      "Siren Songs",
+      "港都之夜",
+      "Disco Elysium Vibes",
+      "沁涼北歐",
+      "溫泉風鈴",
+      "蘇格蘭風笛",
+      "京都之夜",
+      "海島風情",
+      "雪夜八音盒"
+    ];
+
+    const APOCALYPSE_MODES = [
+      {
+        id: "flood",
+        name: "大洪水末世",
+        icon: "🌊",
+        tempRange: [12, 26],
+        weathers: ["小雨", "濃霧", "起風", "多雲", "微風"],
+        oceanChance: 0.35,
+        preferredCategories: ["水下撈寶", "隱形助人"],
+        bulletins: [
+          "水位又漲了一截，附近舊公寓已經水淹到六樓了，頂樓住戶正用竹筏與繩索互通物資。",
+          "沿海舊城區變成了水上威尼斯，民間志工組成了橡皮艇互助隊巡邏送水。",
+          "暴雨暫歇露出久違的陽光，高樓天台上的居民趁機曬乾衣物、互相分享釣上來的大魚。",
+          "一座淹沒一半的百貨商場頂層成為臨時水上集市，大家秩序井然地以物易物。",
+          "水面上飄來大片水生浮萍，生物學家發現其中一種竟能淨化混濁積水，社區居民紛紛採集。"
+        ]
+      },
+      {
+        id: "zombie",
+        name: "喪屍病毒末世",
+        icon: "🧟",
+        tempRange: [15, 34],
+        weathers: ["晴朗", "微風", "多雲", "濃霧", "小雨"],
+        oceanChance: 0.1,
+        preferredCategories: ["門外騷擾／災難", "隱形助人"],
+        bulletins: [
+          "昨夜東區市民團結守住社區防線，成功擊退一波喪屍群，整條街區今天格外安靜。",
+          "巡邏隊在舊地鐵站清出了一條安全通道，倖存者們正互相幫忙加固鐵柵欄。",
+          "遠處傳來無人機廣播聲，民間自發組織的物資車隊順利把藥品送進了北區避難所。",
+          "今天街區沒有喪屍靠近，幾戶鄰居在陽台隔空揮手打氣，還用吊籃互相分享自種蔬菜。",
+          "一支經驗豐富的民間清理小隊清空了周邊兩條巷道，大家士氣大振。"
+        ]
+      },
+      {
+        id: "heatwave",
+        name: "酷熱酸雨末世",
+        icon: "🔥",
+        tempRange: [34, 46],
+        weathers: ["晴朗", "起風", "多雲", "小雨"],
+        oceanChance: 0.12,
+        preferredCategories: ["門外騷擾／災難", "隱形助人"],
+        bulletins: [
+          "外頭柏油路熱得發燙，白天幾乎沒人出門，大家都在傍晚降溫後才出來領取淨水。",
+          "午後下了一陣短暫的弱酸雨，幸好社區提前架好了防酸雨棚布，沒人被淋到。",
+          "舊商場地下室因為天然陰涼成了臨時避暑點，熱心居民還搬來了手動發電機吹風扇。",
+          "高溫讓外頭樹葉都捲了起來，安全屋 17°C 恆溫結界裡卻像秋天一樣涼爽宜人。",
+          "晚風總算帶走一點暑氣，街角避難站的志工正在分發冰涼綠豆湯給輪班人員。"
+        ]
+      },
+      {
+        id: "iceage",
+        name: "極寒冰河末世",
+        icon: "❄️",
+        tempRange: [-32, -8],
+        weathers: ["薄霜", "起風", "濃霧", "多雲", "晴朗"],
+        oceanChance: 0.15,
+        preferredCategories: ["隱形助人", "水下撈寶"],
+        bulletins: [
+          "大雪連下兩天，外頭積雪已經堆到二樓窗台，地鐵地下街的集中供暖站順利點火成功。",
+          "極光昨晚意外出現在城市夜空，許多倖存者隔著結霜的窗戶拍照紀念這難得的美景。",
+          "社區木工師傅帶頭把廢棄木料改造成高效保溫火爐，整棟樓的室內溫度總算回升。",
+          "河面完全結成厚實冰層，運送隊直接拉著雪橇在冰面上暢行無阻地運送糧食。",
+          "今天難得放晴無風，大家裹著厚羽絨服出來鏟雪開路，互相遞上熱薑茶取暖。"
+        ]
+      },
+      {
+        id: "overgrowth",
+        name: "變異植物迷霧末世",
+        icon: "🌿",
+        tempRange: [18, 28],
+        weathers: ["濃霧", "微風", "小雨", "多雲"],
+        oceanChance: 0.12,
+        preferredCategories: ["水下撈寶", "門外騷擾／災難"],
+        bulletins: [
+          "巨型藤蔓爬滿了半座高架橋，植物學家發現藤蔓結出的藍莓狀果實無毒又清甜。",
+          "清晨濃霧散去後，整座城市像被綠色森林包圍，空氣含氧量高得驚人。",
+          "巡邏隊砍除了擋住巷口的螢光孢子菇，順便採收了一大籃可食用的無毒菌菇加菜。",
+          "變異向日葵朝著太陽整齊轉動，居民們順著花盤方向輕鬆辨認出方位走出迷霧區。",
+          "外頭樹海沙沙作響，貓咪們在 Catio 落地窗前盯著飛過去的發光蝴蝶看了整整一小時。"
+        ]
+      }
+    ];
+
+    const BASE_APOCALYPSE_EVENTS = [
+      {
+        id: "ev_1",
+        category: "門外騷擾／災難",
+        event: "隔壁霸道大媽帶著一家老小在安全屋門外拍門大喊，要求「鄰居之間要互相幫忙，把冷氣跟食物分出來」。",
+        followup: "大媽拍了半小時手都拍紅了，連防爆門的一道漆都沒刮掉，反而因為嗓門太大把整層樓其他鄰居吵醒，被眾人圍起來罵太吵灰溜溜逃走。"
+      },
+      {
+        id: "ev_2",
+        category: "門外騷擾／災難",
+        event: "兩個手持鐵撬的小混混偷偷摸到安全屋門口，想趁著夜色把門鎖撬開搜刮物資。",
+        followup: "鐵撬剛用力一扳直接當場震彎，兩人虎口震麻以為撞鬼，連夜扛著工具跑掉，而屋內連一點震動都沒感覺到。"
+      },
+      {
+        id: "ev_3",
+        category: "門外騷擾／災難",
+        event: "酸雨伴隨停電席捲整個街區，外頭又悶又熱，有人拿著空水桶在巷口到處敲門求水。",
+        followup: "門外眾人汗流浹背四處奔波，而安全屋 17°C 恆溫結界完整隔絕一切噪音與熱浪，屋主正窩在暖桌旁吸著剛做好的冰珍奶。"
+      },
+      {
+        id: "ev_4",
+        category: "門外騷擾／災難",
+        event: "自稱「社區物資統籌委員」的男人拿著大聲公在窗外喊話，要求安全屋交出 80% 庫存統一分配。",
+        followup: "結界自動開啟單向靜音模式，他對著空氣演講了二十分鐘發現完全沒人理他，嗓子喊啞只好尷尬收隊。"
+      },
+      {
+        id: "ev_5",
+        category: "門外騷擾／災難",
+        event: "外頭颳起夾帶沙塵的強暴風，附近幾棟老舊建築的鐵皮屋頂被吹得哐啷作響。",
+        followup: "安全屋連一絲微風都沒透進來，士堡跟果果甚至在 Catio 落地窗前排排坐，把外面的飛葉當成免費貓電視看。"
+      },
+      {
+        id: "ev_6",
+        category: "門外騷擾／災難",
+        event: "幾名投機份子在安全屋附近擺攤高價倒賣過期罐頭，還試圖把海報貼在安全屋的外牆上。",
+        followup: "海報剛貼上去就像遇到荷葉表面一樣直接滑落掉進水溝，幾人罵罵咧咧地收拾攤位換地方去了。"
+      },
+      {
+        id: "ev_7",
+        category: "門外騷擾／災難",
+        event: "深夜外面傳來喪屍群（或變異獸群）路過的低吼與腳步聲，整條街瞬間鴉雀無聲。",
+        followup: "牠們完全偵測不到安全屋的任何氣味與熱源，直接無視這棟建築走過去，屋主在 2F 雲朵大床上睡得香甜。"
+      },
+      {
+        id: "ev_8",
+        category: "門外騷擾／災難",
+        event: "以前曾佔過便宜的遠房親戚不知從哪打聽到消息，在安全屋圍牆外徘徊打電話裝可憐。",
+        followup: "電話因無訊號根本打不通，親戚在外面曬了半小時太陽沒見到半個人影，只好自己搭車離開。"
+      },
+      {
+        id: "ev_9",
+        category: "隱形助人",
+        event: "透過遠距監視器發現一對年輕父母躲在破舊屋簷下，正把最後半塊餅乾分給發燒的小孩，自己餓得直吞口水。",
+        followup: "趁著他們低頭照顧小孩的瞬間，安全屋無聲瞬移到巷口放下一箱退燒藥、熱粥與麵包便立刻撤離；父母發現後紅著眼眶連連朝空氣道謝，小孩終於有熱食吃了。"
+      },
+      {
+        id: "ev_10",
+        category: "隱形助人",
+        event: "一位獨居老奶奶在停水後提著空水壺在社區中庭無助張望，腳步有些踉蹌。",
+        followup: "老奶奶轉身回屋拿手帕時，門口突然多出兩大桶純淨水與幾盒軟糯點心，她驚喜地以為是老天保佑，開心了好幾天。"
+      },
+      {
+        id: "ev_11",
+        category: "隱形助人",
+        event: "幾名守在臨時避難所門口的醫護志工已經連續工作十幾個小時，累得靠在牆邊打盹，連一口熱水都沒得喝。",
+        followup: "志工醒來時發現身旁多了一整箱溫熱的罐裝咖啡、能量棒與乾淨毛巾，大家精神一振，直呼遇到神秘好心人。"
+      },
+      {
+        id: "ev_12",
+        category: "隱形助人",
+        event: "廢棄公園長椅上有個瘦弱的少年正把外套蓋在懷裡發抖的小狗身上，自己冷得直打哆嗦。",
+        followup: "一陣微風吹過，長椅另一端多出一個裝著厚毛毯、熱牛奶與狗糧的防水提袋，少年抱緊小狗露出了久違的笑容。"
+      },
+      {
+        id: "ev_13",
+        category: "隱形助人",
+        event: "某戶善良的鄰居家在暴風雨夜裡收留了幾隻流浪貓，正發愁家裡的存糧快見底。",
+        followup: "隔天清晨他們開門時，發現門廊整齊疊著好幾袋密封貓糧與罐頭，貓咪們開心地圍著袋子打轉。"
+      },
+      {
+        id: "ev_14",
+        category: "隱形助人",
+        event: "一支在災區清理道路的民間救援小隊因為補給車拋錨，中午只能啃乾硬的壓縮餅乾配冷水。",
+        followup: "隊員轉頭拿工具時，發現貨車後斗多出兩大保溫箱剛出爐的便當與冰涼運動飲料，全隊士氣瞬間暴漲。"
+      },
+      {
+        id: "ev_15",
+        category: "隱形助人",
+        event: "頂樓加蓋的小女孩趴在窗邊用蠟筆畫著「好想吃草莓蛋糕」，外頭物資早已斷絕多日。",
+        followup: "小女孩午睡醒來，發現陽台小桌上奇蹟般放著一個保冷盒，裡面裝著完整無缺的草莓鮮奶油蛋糕，她高興得在屋裡轉圈圈。"
+      },
+      {
+        id: "ev_16",
+        category: "隱形助人",
+        event: "兩位在社區巡邏維持秩序的熱心大哥深夜輪班時，手電筒電池剛好沒電，只能摸黑走回崗哨。",
+        followup: "回到崗哨桌上，兩人發現多了兩支滿電強光手電筒與一排熱騰騰的關東煮，邊吃邊感嘆好人有好報。"
+      },
+      {
+        id: "ev_17",
+        category: "水下撈寶",
+        event: "安全屋瞬移至水災淹沒的沿海大賣場上方，啟動水下機械臂潛入二樓未受損的密封倉儲區。",
+        followup: "成功打撈出三箱真空包裝的絕版和牛泡麵與進口果乾，機械臂自動清洗消毒後送進 1F 儲藏櫃。"
+      },
+      {
+        id: "ev_18",
+        category: "水下撈寶",
+        event: "盲盒落地在被海水半淹的港口貨櫃區，監視器掃描到一只標示「精密恆溫」的漂流貨櫃。",
+        followup: "安全屋伸出牽引索把貨櫃拉近檢查，裡面竟是整批保存完好的頂級茶葉與咖啡豆，剛好拿來當無限珍奶吧的新原料。"
+      },
+      {
+        id: "ev_19",
+        category: "水下撈寶",
+        event: "經過一座荒廢的濱海度假村水下玻璃廊道時，發現幾尊造型可愛的防水陶瓷貓咪擺飾。",
+        followup: "安全屋順手撈起並高壓殺菌後擺在 1F 日式小庭園旁，士堡與果果好奇地湊過去聞了半天。"
+      },
+      {
+        id: "ev_20",
+        category: "水下撈寶",
+        event: "在深山冰湖下方進行水下探測時，聲納偵測到一處沉沒已久的木箱，裡面裝著未開封的天然礦泉與松木砂原料。",
+        followup: "自動回收系統將這批純淨資源轉化補給進安全屋循環庫存，結界能量與備品庫存又變得更充裕了。"
+      },
+      {
+        id: "ev_21",
+        category: "水下撈寶",
+        event: "安全屋停泊在淹沒的書店街水面下，機械臂精準從高處書架夾出幾套用防水膜封好的偵探小說全集。",
+        followup: "烘乾除濕後整齊排進 2F 書架，屋主剛好可以窩在 Bay Window 閱讀角一邊看書一邊吃零食。"
+      },
+      {
+        id: "ev_22",
+        category: "水下撈寶",
+        event: "遠洋盲盒期間，安全屋潛入平靜的海底珊瑚礁邊緣開啟全景觀景模式。",
+        followup: "成群發光小魚游過 1F Catio 落地窗外，士堡跟果果看得眼睛發亮，連跑跑滾輪都暫時忘了跑。"
+      },
+      {
+        id: "ev_23",
+        category: "水下撈寶",
+        event: "在洪水退去一半的舊城區地下酒窖上方，機械臂順利撈起幾箱密封完好的氣泡果汁與水果罐頭。",
+        followup: "經過安全屋無菌淨化後直接冰進 Catio 氣泡飲小冰箱，隨時都能開一罐來喝。"
+      },
+      {
+        id: "ev_24",
+        category: "水下撈寶",
+        event: "盲盒落在極地冰棚邊緣的水域，安全屋順手採集了一塊萬年純淨藍冰塊送進餐廚製冰機。",
+        followup: "用萬年藍冰搖出來的冰烏龍奶茶格外沁涼，屋主在 17°C 屋裡喝得超滿足。"
+      }
+    ];
+
+    const LAND_BIOMES = [
+      "偏遠荒原",
+      "高緯苔原",
+      "乾旱鹽漠",
+      "無人小島",
+      "深山谷地",
+      "極地冰棚",
+      "草原則野",
+      "礫石灘岸"
+    ];
+
+    const OCEAN_BIOMES = [
+      "深海大洋",
+      "遠洋海溝",
+      "冷水海盆",
+      "漂流冰海"
+    ];
+
+    const LOCATION_PRESETS = {
+      boba_bar: { label: "1F · 無限珍奶吧", floor: 1, x: 140, y: 44, defaultSpeech: "來吸一口{item}～" },
+      breakfast_nook: { label: "1F · Breakfast Nook", floor: 1, x: 44, y: 50, defaultSpeech: "享用{item}，好幸福～" },
+      kotatsu: { label: "1F · Kotatsu 暖桌", floor: 1, x: 142, y: 155, defaultSpeech: "暖桌裡舒服待著～" },
+      piano: { label: "1F · 南牆電子琴", floor: 1, x: 132, y: 330, defaultSpeech: "彈一段輕柔旋律♪" },
+      pool: { label: "1F · 23°C 泳池＆水療", floor: 1, x: 318, y: 68, defaultSpeech: "23°C 泳池好清爽！" },
+      jp_garden: { label: "1F · 日式小庭園小橋", floor: 1, x: 586, y: 126, defaultSpeech: "走過小橋看看小魚池～" },
+      adventure: { label: "1F · 冒險區溜索", floor: 1, x: 510, y: 315, defaultSpeech: "冒險區溜索好紓壓！" },
+      catio_window: { label: "1F · Catio 南面落地窗", floor: 1, x: 340, y: 448, defaultSpeech: "靠著 Catio 窗邊看外面～" },
+      catio_scratcher: { label: "1F · Catio 貓抓板", floor: 1, x: 322, y: 434, defaultSpeech: "喵～（抓抓貓抓板）" },
+      catio_wheel: { label: "1F · Catio 跑跑滾輪", floor: 1, x: 388, y: 414, defaultSpeech: "嗚呼～（跑跑滾輪衝刺！）" },
+      catio_bed: { label: "1F · Catio 貓窩 A", floor: 1, x: 444, y: 394, defaultSpeech: "呼嚕～（窩著休息）" },
+      f2_sofa: { label: "2F · 臥室沙發＆投影幕", floor: 2, x: 42, y: 116, defaultSpeech: "配零食看南側投影幕～" },
+      f2_bed: { label: "2F · 加長雲朵大床", floor: 2, x: 162, y: 102, defaultSpeech: "17°C 大床超好睡…" },
+      f2_desk: { label: "2F · 床側書桌＋電腦", floor: 2, x: 264, y: 68, defaultSpeech: "寫寫設定跟日記～" },
+      f2_rug: { label: "2F · 毛茸茸貓咪打滾地毯", floor: 2, x: 286, y: 135, defaultSpeech: "毛絨地毯好軟～" },
+      f2_bay: { label: "2F · Bay Window 閱讀角", floor: 2, x: 476, y: 82, defaultSpeech: "窗邊閱讀角光線剛剛好～" },
+      f2_sink: { label: "2F · 飯店超寬洗手台", floor: 2, x: 225, y: 416, defaultSpeech: "超寬洗手台好舒服～" },
+      f2_onsen: { label: "2F · 東南半露天溫泉", floor: 2, x: 456, y: 352, defaultSpeech: "涼風配半露天熱湯～" }
+    };
+
+    const FREQUENCY_MAP = {
+      high: { weight: 2.6, cooldownSimMin: 25 },
+      medium: { weight: 1.4, cooldownSimMin: 45 },
+      low: { weight: 0.6, cooldownSimMin: 80 }
+    };
+
+    const DURATION_MAP = {
+      short: { minSimMin: 5, maxSimMin: 5 },
+      medium: { minSimMin: 20, maxSimMin: 20 },
+      long: { minSimMin: 60, maxSimMin: 120 }
+    };
+
+    const STEP_PRESET_MAP = {
+      "1-100": { minSteps: 1, maxSteps: 100, label: "1～100 步" },
+      "101-300": { minSteps: 101, maxSteps: 300, label: "101～300 步" },
+      "301-500": { minSteps: 301, maxSteps: 500, label: "301～500 步" },
+      "500+": { minSteps: 550, maxSteps: 550, label: "500+ 步" }
+    };
+
+    const WINDOW_SPOTS = {
+      f1SouthCatio: [
+        { x: 160, y: 448, label: "Catio 南面落地窗" },
+        { x: 340, y: 448, label: "Catio 南面落地窗" },
+        { x: 468, y: 448, label: "Catio 掛窗床＆南落地窗" }
+      ],
+      f1KitchenEast: [
+        { x: 239, y: 155, label: "餐廚東側落地窗" },
+        { x: 239, y: 265, label: "餐廚東側落地窗" }
+      ],
+      f2EastWindow: [
+        { x: 540, y: 82, label: "2F 東側 Bay Window 窗邊" },
+        { x: 540, y: 350, label: "2F 東側半露天溫泉窗邊" }
+      ]
+    };
+
+    const BASE_HUMAN_ACTIONS = [
+      { id: "boba", label: "喝飲料", floor: 1, x: 140, y: 44, speech: "冰涼{item}好喝！", variants: ["黑糖珍珠鮮奶", "鐵觀音珍奶", "五十嵐珍奶", "焙茶拿鐵","泰奶綠","紅烏龍拿鐵","花QQ茶歐蕾","錫蘭紅茶","珍珠奶綠","焦糖奶茶","蜂蜜紅茶","蜂蜜綠茶","四季春茶","蕎麥凍麥茶","蘋果冰茶","蜜桃烏龍","莓果氣泡飲","摩斯紅茶","檸檬紅茶","粉角奶茶","芋香西米露","烏龍茶","寒天綠茶","水蜜桃氣泡飲","冰淇淋紅茶","港奶凍","熊貓珍奶","楊枝甘露","泰奶","青蛙撞奶","楊梅珍奶","紅蔬果汁","白玉抹茶歐蕾","粉粿奶茶","玫瑰鹽奶茶","薑汁汽水","棉花糖奶茶","麵茶奶茶","布丁奶茶","港式檸檬茶","越式奶茶","日式烤奶"], minSimMin: 8, maxSimMin: 20, cooldownSimMin: 250, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 2.2 },
+      { id: "breakfast_nook", label: "吃早午餐", floor: 1, x: 44, y: 50, speech: "今天吃{item}", variants: ["滿福堡加蛋","酸種麵包","圓煎餅","起司蛋餅","飯糰油條","草莓鬆餅","cereal和優格","水果拼盤","皮蛋瘦肉粥","菠蘿麵包","明太子法國麵包","三角飯糰（鹽味和鮭魚）","出汁卷","燒肉蛋三明治","日式小缽組","茶泡飯","起司貝果","厚片"], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 400, timeSlot: "noon", minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1 },
+      { id: "nook_dinner", label: "吃晚餐", floor: 1, x: 44, y: 50, speech: "晚餐吃{item}", variants: ["牛肉麵","魯肉飯","擔仔面","烏龍麵","蕎麥麵","豚骨拉麵","雞白湯拉麵","麻辣燙","排骨雞麵","酸菜魚","水煮牛肉","酸種煙燻豬肉三明治","麻辣鴨血臭豆腐","酸菜白肉鍋","麻辣鍋","叻沙牛肉麵","越南河粉","咖哩烏龍麵","咖哩飯","鴨肉飯","控肉飯","瑪格莉特披薩","美式臘腸披薩","皮塔餅","印度烤餅","握壽司組合","生魚片丼飯","泡菜鍋","蝦仁炒飯","紅油抄手","松阪豬炒水蓮","鐵板燒","菠菜腐竹","櫻花蝦高麗菜","雲南大薄片","蝦醬空心菜","番茄燉牛肉","tapas組合","千層麵","肉醬筆管麵","青醬雞肉麵","煙燻乳酪煙燻雞麵","香菠培根麵","燻鮭魚沙拉","烤馬鈴薯","石鍋拌飯","有福餛飩粄條","鵝油飯","泰式綠咖哩","泰式船麵","牛排","上湯娃娃菜","東坡肉套餐","雙層牛肉吉士堡","炸雞","焗麵","榨菜肉絲麵","咖哩牛肉麵","德式香腸組合","起司拼盤","起司鍋","起司披薩","牛奶鍋","葡式烤魷魚","鯛魚燒套餐","車輪餅套餐","醋溜土豆絲","雞湯麵","懷石料理","土耳其料理","媽媽愛心便當","烤起司","泡麵","酸辣粉","壽喜燒","青花椒牛肉麵","mac and cheese","牛腸鍋"], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 400, timeSlot: "evening", minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1 },
+      { id: "nook_soup", label: "喝湯", floor: 1, x: 44, y: 50, speech: "來喝點{item}", variants: ["南瓜濃湯","玉米濃湯","玉米冬瓜湯","海帶湯","南洋花椰菜濃湯","東央貢","日式豬肉蔬菜湯","番茄蔬菜湯","羅宋湯","蔬菜野菇湯","西班牙冷湯","芋頭濃湯","酸菜湯","起司濃湯","牡蠣濃湯","馬鈴薯濃湯","連鍋湯","醃篤鮮","牛肉白蘿蔔湯","黃豆芽湯","黃金雞湯","金針蓮藕湯","味噌貢丸湯","竹筍湯","洋蔥湯","扁豆湯","泰式椰奶湯","日式冷湯"], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 400, timeSlot: "noon", minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1.4 },
+      { id: "kotatsu", label: "鑽進暖桌", floor: 1, x: 142, y: 155, speech: "暖桌裡舒服{item}～", variants: ["玩遊戲","看書","看漫畫","滑手機","看影片","看網文"], minSimMin: 25, maxSimMin: 30, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 2.0, catBuddyChance: 0.7 },
+      { id: "mystery-box", label: "開盲盒", floor: 1, x: 142, y: 155, speech: "抽獎抽到{item}的盲盒！", variants: ["衣服飾品","冬日氣氛","文具書籍","餐具杯子","餐包調味料","糖果餅乾","香氛保養品","武器用品","娃娃玩具","植物種子","家飾家具","泡澡球","夏日主題","秋日主題","拼圖桌遊"], minSimMin: 15, maxSimMin: 20, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.0, catBuddyChance: 0.7 },
+      { id: "massage", label: "按摩椅坐坐", floor: 1, x: 152, y: 396, speech: "邊{item}邊陪貓～", variants: ["玩遊戲","看書","看漫畫","滑手機","看影片","看網文"], minSimMin: 25, maxSimMin: 30, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2, catBuddyChance: 0.7 },
+      { id: "mini-sofa", label: "小沙發坐坐", floor: 2, x: 36, y: 115, speech: "沙發上{item}", variants: ["玩遊戲","看書","看漫畫","滑手機","看影片","看網文"], minSimMin: 25, maxSimMin: 30, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2, catBuddyChance: 0.7 },
+      { id: "sofa-snack", label: "吃點心", floor: 2, x: 36, y: 115, speech: "邊看書邊吃{item}", variants: ["軟餅乾","芝多司","洋芋片","茶凍","巧克力片餅乾","葡萄燕麥餅乾","松露細薯","綜合水果軟糖","pretzel","甜甜圈","薯餅","咖啡凍","優格","甜不辣","紐奧良酸辣雞翅","牛奶糖","冰淇淋三明治","冰棒","藍苺起司蛋糕","檸檬塔","夾心餅乾","蝦餅","滿天星","巧克力","草莓塔","肉桂捲","蘋果派","咖啡蛋糕","杜拜巧克力蛋糕","土耳其軟糖","雞蛋糕","車輪餅","鯛魚燒","地瓜球","薯球","雞塊","蘇打餅乾","小林煎餅","海苔","愛玉","仙草","豆花","pani puri","楓糖餅乾","起司小魚","churro","可麗露","瑪德蓮","烤布蕾","咖啡蛋捲","酸酸軟糖","搖搖薯條","司康","太妃糖","fudge","棉花糖","焦糖布丁","堅果青豆","雞蛋仔","蛋塔","蜂蜜蛋糕","烤棉花糖軟餅乾"], minSimMin: 25, maxSimMin: 30, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2, catBuddyChance: 0.7 },
+      { id: "sofa-ice", label: "吃冰淇淋", floor: 2, x: 36, y: 115, speech: "{item}口味的冰淇淋！", variants: ["瑞士牛奶糖","海鹽焦糖","跳跳糖","薄荷巧克力","瑞士巧克力","莓果雪酪","草莓","檸檬","水蜜桃","哈密瓜","蘭姆葡萄","芝麻","香草","咖啡"], minSimMin: 10, maxSimMin: 20, cooldownSimMin: 450, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 0.5, catBuddyChance: 0.7 },
+      { id: "sofa-cheese", label: "吃起司", floor: 2, x: 36, y: 115, speech: "喜歡吃軟起司", variants: [], minSimMin: 15, maxSimMin: 20, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2, catBuddyChance: 0.7 },
+      { id: "sofa-popcorn", label: "吃爆米花", floor: 2, x: 36, y: 115, speech: "喜歡鹹奶油口味", variants: [], minSimMin: 15, maxSimMin: 20, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2, catBuddyChance: 0.7 },
+      { id: "piano", label: "彈電子琴", floor: 1, x: 132, y: 330, speech: "彈一段輕柔旋律♪", variants: [], minSimMin: 15, maxSimMin: 20, cooldownSimMin: 45, minSteps: 14, maxSteps: 14, stepPreset: "1-100", weight: 1.2 },
+      { id: "swim", label: "游泳＆水療", floor: 1, x: 318, y: 68, speech: "游泳、水療、溜滑梯！", variants: [], minSimMin: 20, maxSimMin: 25, cooldownSimMin: 60, minSteps: 400, maxSteps: 500, stepPreset: "400-500", weight: 0.7 },
+      { id: "jp_garden", label: "日式小庭園散步", floor: 1, x: 586, y: 126, speech: "走過小橋看看小魚池～", variants: [], minSimMin: 10, maxSimMin: 20, cooldownSimMin: 50, minSteps: 300, maxSteps: 500, stepPreset: "300-500", weight: 1.1, catBuddyChance: 0.5 },
+      { id: "adventure", label: "迷你體能冒險區遊玩", floor: 1, x: 510, y: 315, speech: "溜索、吊橋、爬來爬去", variants: [], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 55, minSteps: 300, maxSteps: 500, stepPreset: "300-500", weight: 0.8, catBuddyChance: 0.55 },
+      { id: "greenhouse-flowers", label: "花圃澆花", floor: 1, x: 420, y: 64, speech: "美麗的花要趕快長大", variants: [], minSimMin: 10, maxSimMin: 15, cooldownSimMin: 1000, minSteps: 100, maxSteps: 300, stepPreset: "100-300", weight: 0.3, catBuddyChance: 0.55 },
+      { id: "greenhouse-veggies", label: "溫室種菜", floor: 1, x: 490, y: 64, speech: "好吃的蔬果趕快長大", variants: [], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 1000, minSteps: 200, maxSteps: 300, stepPreset: "200-300", weight: 0.4, catBuddyChance: 0.55 },
+      { id: "window", label: "看窗外", floor: 1, x: 160, y: 448, speech: "看看外面變成什麼樣子", variants: [], minSimMin: 5, maxSimMin: 10, cooldownSimMin: 25, minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1.8 },
+      { id: "window", label: "看夜景", floor: 1, x: 160, y: 448, speech: "還是晚上比較漂亮", variants: [], minSimMin: 5, maxSimMin: 10, cooldownSimMin: 25, timeSlot: "night", minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1 },
+      { id: "sofa_cinema", label: "躺沙發吃零食看投影幕", floor: 2, x: 42, y: 116, speech: "配零食看{item}", variants: ["旅遊影片","綜藝","密室逃脫節目","推理節目","真人實境秀","運動比賽","偶像節目","美食節目","偵探劇"], minSimMin: 60, maxSimMin: 120, cooldownSimMin: 60, minSteps: 14, maxSteps: 14, stepPreset: "1-100", weight: 1.1},
+      { id: "bed_rest", label: "睡覺", floor: 2, x: 162, y: 102, speech: "舒舒服服的大床", variants: [], timeSlot: "night", minSimMin: 420, maxSimMin: 600, cooldownSimMin: 600, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1, catBuddyChance: 0.8 },
+      { id: "desk_chill", label: "用電腦", floor: 2, x: 264, y: 68, speech: "來{item}", variants: ["看看影片","玩推理遊戲","玩模擬人生遊戲","玩RPG","上網"], minSimMin: 30, maxSimMin: 60, cooldownSimMin: 45, minSteps: 14, maxSteps: 14, stepPreset: "1-100", weight: 1.4 },
+      { id: "desk_workout", label: "跑步", floor: 2, x: 264, y: 68, speech: "邊看{item}邊慢跑", variants: ["旅遊影片","綜藝","密室逃脫節目","推理節目","真人實境秀","運動比賽","偶像節目","美食節目","偵探劇"], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 550, minSteps: 1400, maxSteps: 3000, stepPreset: "1400-3000", weight: 1 },
+      { id: "desk_writing", label: "寫小說", floor: 2, x: 264, y: 68, speech: "寫一個{item}", variants: ["本格謀殺案","末世囤貨爽文","無限流爽文","青春校園推理故事","狼人殺小說","旅遊推理小說","大逃殺類但大團結的故事","短篇推理系列","尋寶小說","安樂椅神探推理故事"], minSimMin: 30, maxSimMin: 60, cooldownSimMin: 45, minSteps: 14, maxSteps: 14, stepPreset: "1-100", weight: 1.4 },
+      { id: "desk_work", label: "做點工作", floor: 2, x: 264, y: 68, speech: "今天要{item}", variants: ["寫遊戲","設計桌遊","剪影片","畫漫畫","翻譯好玩遊戲","寫詞曲","幫人心理諮商","幫人算塔羅","梳理謎案線索","設計衣服","做娃娃","設計貼紙、小文具","寫管樂曲","寫配樂"], minSimMin: 30, maxSimMin: 60, cooldownSimMin: 45, minSteps: 14, maxSteps: 14, stepPreset: "1-100", weight: 1.4 },
+      { id: "bay_read", label: "閱讀角看書", floor: 2, x: 476, y: 82, speech: "窗邊閱讀角光線剛剛好～", variants: [], minSimMin: 30, maxSimMin: 40, cooldownSimMin: 50, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1.2 },
+      { id: "wardrobe_mirror", label: "添加衣服庫存", floor: 2, x: 56, y: 300, speech: "挑中的{item}會直接出現在衣櫃裡", variants: ["短T","寬褲","長裙","長洋裝","睡袍","浴袍","帽T","外套","長外套","鞋子","襪子","髮飾","毛衣","項鍊","帽子","髮箍","耳環","手環","包包"], minSimMin: 10, maxSimMin: 15, cooldownSimMin: 550, minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 0.5 },
+      { id: "wardrobe_workout", label: "鏡子前練舞", floor: 2, x: 56, y: 300, speech: "來跳我最喜歡的歌單", variants: [], minSimMin: 15, maxSimMin: 30, cooldownSimMin: 550, minSteps: 800, maxSteps: 1200, stepPreset: "800-1200", weight: 0.5 },
+      { id: "bath_sink", label: "刷牙洗臉", floor: 2, x: 225, y: 416, speech: "毛絨地毯真舒服！", variants: [], minSimMin: 5, maxSimMin: 10, cooldownSimMin: 400, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1.2 },
+      { id: "shower", label: "沖澡", floor: 2, x: 156, y: 276, speech: "洗香香", variants: [], minSimMin: 10, maxSimMin: 15, cooldownSimMin: 400, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1 },
+      { id: "onsen", label: "泡溫泉", floor: 2, x: 456, y: 352, speech: "音樂與半露天熱湯～", variants: [], minSimMin: 20, maxSimMin: 30, cooldownSimMin: 500, minSteps: 18, maxSteps: 18, stepPreset: "1-100", weight: 0.8 }
+      
+    ];
+
+    const BASE_CAT_ACTIONS = [
+      { id: "scratcher", label: "貓抓板磨爪", floor: 1, x: 322, y: 434, speech: "喵～（抓抓貓抓板）", variants: [], minSimMin: 5, maxSimMin: 10, cooldownSimMin: 25, minSteps: 100, maxSteps: 100, stepPreset: "1-100", weight: 2.0 },
+      { id: "wheel", label: "跑跑滾輪狂奔", floor: 1, x: 388, y: 414, speech: "嗚呼～（跑跑滾輪衝刺！）", variants: [], minSimMin: 10, maxSimMin: 10, cooldownSimMin: 30, minSteps: 240, maxSteps: 240, stepPreset: "1-100", weight: 2.2 },
+      { id: "cat_tower", label: "造型跳台巡視", floor: 1, x: 322, y: 396, speech: "喵～（跳台高處巡視中）", variants: [], minSimMin: 20, maxSimMin: 20, cooldownSimMin: 35, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1.4 },
+      { id: "cat_bed", label: "窩在貓窩打盹", floor: 1, x: 444, y: 394, speech: "呼嚕～（窩著休息）", variants: [], minSimMin: 60, maxSimMin: 120, cooldownSimMin: 45, minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1.6 },
+      { id: "cat_food", label: "吃飯", floor: 1, x: 44, y: 50, speech: "咕嚕咕嚕～（好吃好吃！）", variants: [], minSimMin: 2, maxSimMin: 5, cooldownSimMin: 100, minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1.4 },
+      { id: "cat_window", label: "窗邊看外面", floor: 1, x: 468, y: 448, speech: "喵～（看窗外發呆）", variants: [], minSimMin: 10, maxSimMin: 25, cooldownSimMin: 30, minSteps: 10, maxSteps: 10, stepPreset: "1-100", weight: 1.8 },
+      { id: "cat_massage", label: "按摩椅睡睡", floor: 1, x: 152, y: 396, speech: "睡到翻肚", variants: [], minSimMin: 25, maxSimMin: 60, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2},
+      { id: "cat_daybed", label: "臥榻吹風", floor: 1, x: 216, y: 396, speech: "喵嗚～（臥榻好蘇湖）", variants: [], minSimMin: 20, maxSimMin: 40, cooldownSimMin: 40, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1.3 },
+      { id: "cat-sofa", label: "舒服睡睡", floor: 2, x: 36, y: 115, speech: "捲成一團貓球", variants: [], minSimMin: 25, maxSimMin: 60, cooldownSimMin: 45, minSteps: 15, maxSteps: 15, stepPreset: "1-100", weight: 1.2},
+      { id: "bed_sleep", label: "睡覺", floor: 2, x: 162, y: 102, speech: "呼嚕呼嚕～（床上好生舒服）", variants: [], minSimMin: 20, maxSimMin: 200, cooldownSimMin: 100, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1.2 },
+      { id: "f2_rug", label: "毛絨地毯打滾", floor: 2, x: 286, y: 135, speech: "喵～（毛絨地毯好軟）", variants: [], minSimMin: 15, maxSimMin: 30, cooldownSimMin: 35, minSteps: 12, maxSteps: 12, stepPreset: "1-100", weight: 1.7 },
+      { id: "bath_rug", label: "浴室毛絨地毯踩踩", floor: 2, x: 198, y: 348, speech: "喵～（踩奶踏踏）", variants: [], minSimMin: 5, maxSimMin: 15, cooldownSimMin: 45, minSteps: 50, maxSteps: 50, stepPreset: "1-100", weight: 1.0 },
+      { id: "litter_box", label: "貓砂盆上廁所", floor: 1, x: 549, y: 409, speech: "喵～（抓抓抓）", variants: [], minSimMin: 1, maxSimMin: 3, cooldownSimMin: 450, minSteps: 50, maxSteps: 50, stepPreset: "1-100", weight: 0.5 }
+    ];
+
+    const HUMAN_ACTIONS = [];
+    const CAT_ACTIONS = [];
+    const APOCALYPSE_EVENTS = [];
+
+    const state = {
+      activeFloor: 1,
+      steps: 0,
+      dirIndex: 0,
+      apocalypseModeId: "flood",
+      apocalypseDay: 1,
+      dayAccumulatorSimSec: 0,
+      ambienceAccumulatorSimSec: 0,
+      scentCandle: "冬日雪松",
+      musicPlaylist: "日系 lo-fi",
+      dailyBulletin: "",
+      bulletinTimeStr: "",
+      outsideTag: "陸地盲盒 · 24.1°N, 121.6°E",
+      outsideTemp: 21,
+      outsideWeather: "小雨",
+      timeScale: 1,
+      scale: 1,
+      autoScale: true,
+      drawerCollapsed: false,
+      lastRealMs: Date.now(),
+      outsideAccumulatorSimSec: 0,
+      eventAccumulatorSimSec: 0,
+      lastEventId: null,
+      latestEvent: null,
+      logs: [],
+      entities: {
+        me: { name: "屋主", floor: 1, x: 142, y: 155, speech: "暖桌裡舒服待著～", holdSimSec: 1500, cooldowns: {} },
+        shibao: { name: "士堡", floor: 1, x: 322, y: 434, speech: "喵～（抓抓貓抓板）", holdSimSec: 600, cooldowns: {} },
+        guoguo: { name: "果果", floor: 1, x: 388, y: 414, speech: "嗚呼～（跑跑滾輪衝刺！）", holdSimSec: 900, cooldowns: {} }
+      }
+    };
+
+    const mainGridEl = document.getElementById("mainGrid");
+    const drawerStackEl = document.getElementById("drawerStack");
+    const toggleDrawerTopBtn = document.getElementById("toggleDrawerTopBtn");
+    const collapseDrawerBtn = document.getElementById("collapseDrawerBtn");
+    const expandDrawerBtn = document.getElementById("expandDrawerBtn");
+
+    const clockLabelEl = document.getElementById("clockLabel");
+    const speedBadgeEl = document.getElementById("speedBadge");
+    const speedToggleBtn = document.getElementById("speedToggleBtn");
+    const apocPillBtn = document.getElementById("apocPillBtn");
+    const apocTypeLabelEl = document.getElementById("apocTypeLabel");
+    const scentPillBtn = document.getElementById("scentPillBtn");
+    const scentLabelEl = document.getElementById("scentLabel");
+    const musicPillBtn = document.getElementById("musicPillBtn");
+    const musicLabelEl = document.getElementById("musicLabel");
+    const outsideTempLabelEl = document.getElementById("outsideTempLabel");
+    const outsideWeatherLabelEl = document.getElementById("outsideWeatherLabel");
+    const tabF1El = document.getElementById("tabF1");
+    const tabF2El = document.getElementById("tabF2");
+    const blockF1El = document.getElementById("blockF1");
+    const blockF2El = document.getElementById("blockF2");
+    const floor1El = document.getElementById("floor1");
+    const floor2El = document.getElementById("floor2");
+    const stepCountEl = document.getElementById("stepCount");
+    const moveHouseBtn = document.getElementById("moveHouseBtn");
+    const facingLabelEl = document.getElementById("facingLabel");
+    const locationBadgeEl = document.getElementById("locationBadge");
+    const outsideMonitorEl = document.getElementById("outsideMonitor");
+    const bulletinBadgeEl = document.getElementById("bulletinBadge");
+    const dailyBulletinTextEl = document.getElementById("dailyBulletinText");
+    const refreshBulletinBtn = document.getElementById("refreshBulletinBtn");
+    const latestEventCardEl = document.getElementById("latestEventCard");
+    const monitorTempEl = document.getElementById("monitorTemp");
+    const monitorWeatherEl = document.getElementById("monitorWeather");
+    const logListEl = document.getElementById("logList");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const scaleHolderEl = document.getElementById("scaleHolder");
+    const viewportWrapperEl = document.getElementById("viewportWrapper");
+
+    const tuneRoleSelect = document.getElementById("tuneRole");
+    const tuneActionSelect = document.getElementById("tuneActionSelect");
+    const tuneMinMinInput = document.getElementById("tuneMinMin");
+    const tuneMaxMinInput = document.getElementById("tuneMaxMin");
+    const tuneStepPresetSelect = document.getElementById("tuneStepPreset");
+    const tuneCustomStepBox = document.getElementById("tuneCustomStepBox");
+    const tuneCustomStepVal = document.getElementById("tuneCustomStepVal");
+    const tuneFreqSelect = document.getElementById("tuneFreq");
+    const tuneSpeechInput = document.getElementById("tuneSpeech");
+    const tuneVariantsInput = document.getElementById("tuneVariants");
+    const tuneQuickHintEl = document.getElementById("tuneQuickHint");
+    const tuneActionForm = document.getElementById("tuneActionForm");
+    const resetAllDefaultsBtn = document.getElementById("resetAllDefaultsBtn");
+
+    const locationPresetSelect = document.getElementById("locationPreset");
+    const actionStepPresetSelect = document.getElementById("actionStepPreset");
+    const actionCustomStepBox = document.getElementById("actionCustomStepBox");
+    const actionCustomStepVal = document.getElementById("actionCustomStepVal");
+    const customActionForm = document.getElementById("customActionForm");
+
+    const customEventForm = document.getElementById("customEventForm");
+    const triggerEventNowBtn = document.getElementById("triggerEventNowBtn");
+
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const importJsonBtn = document.getElementById("importJsonBtn");
+    const jsonModalBackdrop = document.getElementById("jsonModalBackdrop");
+    const jsonModalTitle = document.getElementById("jsonModalTitle");
+    const jsonModalDesc = document.getElementById("jsonModalDesc");
+    const jsonFileRow = document.getElementById("jsonFileRow");
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    const jsonTextarea = document.getElementById("jsonTextarea");
+    const jsonStatus = document.getElementById("jsonStatus");
+    const jsonModalActions = document.getElementById("jsonModalActions");
+    const closeJsonModalBtn = document.getElementById("closeJsonModalBtn");
+
+    const entityDomMap = {};
+
+    function updateAmbienceUI() {
+      scentLabelEl.textContent = state.scentCandle || SCENT_CANDLES[0];
+      musicLabelEl.textContent = state.musicPlaylist || MUSIC_PLAYLISTS[0];
+    }
+
+    function rollScentCandle(customTimeStr = null, recordLog = false) {
+      const pool = SCENT_CANDLES.filter((s) => s !== state.scentCandle);
+      const candidates = pool.length > 0 ? pool : SCENT_CANDLES;
+      state.scentCandle = candidates[Math.floor(Math.random() * candidates.length)];
+      updateAmbienceUI();
+      if (recordLog) {
+        addLog(`🕯️ 點燃「${state.scentCandle}」香氛蠟燭，屋內瀰漫舒服香氣`, false, customTimeStr);
+      }
+    }
+
+    function rollMusicPlaylist(customTimeStr = null, recordLog = false) {
+      const pool = MUSIC_PLAYLISTS.filter((m) => m !== state.musicPlaylist);
+      const candidates = pool.length > 0 ? pool : MUSIC_PLAYLISTS;
+      state.musicPlaylist = candidates[Math.floor(Math.random() * candidates.length)];
+      updateAmbienceUI();
+      if (recordLog) {
+        addLog(`🎵 背景歌單切換為「${state.musicPlaylist}」`, false, customTimeStr);
+      }
+    }
+
+    function getCurrentApocalypseMode() {
+      return APOCALYPSE_MODES.find((m) => m.id === state.apocalypseModeId) || APOCALYPSE_MODES[0];
+    }
+
+    function updateApocalypseHeaderUI() {
+      const mode = getCurrentApocalypseMode();
+      apocTypeLabelEl.textContent = `${mode.icon} ${mode.name}（第 ${state.apocalypseDay}/${APOCALYPSE_CYCLE_DAYS} 天）`;
+    }
+
+    function renderDailyBulletinUI() {
+      const mode = getCurrentApocalypseMode();
+      bulletinBadgeEl.textContent = `📰 每日末世速報 · ${mode.icon}${mode.name}（第 ${state.apocalypseDay} 天）`;
+      dailyBulletinTextEl.textContent = state.dailyBulletin || mode.bulletins[0];
+    }
+
+    function rollDailyBulletin(customTimeStr = null, alsoLog = true) {
+      const mode = getCurrentApocalypseMode();
+      const pool = mode.bulletins.filter((b) => b !== state.dailyBulletin);
+      const candidates = pool.length > 0 ? pool : mode.bulletins;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      const timeStr = customTimeStr || formatClockHHMM(new Date());
+
+      state.dailyBulletin = picked;
+      state.bulletinTimeStr = timeStr;
+      renderDailyBulletinUI();
+
+      if (alsoLog) {
+        addLog(`📰【${mode.name}・第${state.apocalypseDay}天速報】${picked}`, false, timeStr, null, "bulletin");
+      }
+    }
+
+    function switchApocalypseMode(targetModeId = null, customTimeStr = null, isAutoMonthly = false) {
+      let nextMode;
+      if (targetModeId) {
+        nextMode = APOCALYPSE_MODES.find((m) => m.id === targetModeId) || APOCALYPSE_MODES[0];
+      } else {
+        const others = APOCALYPSE_MODES.filter((m) => m.id !== state.apocalypseModeId);
+        nextMode = others[Math.floor(Math.random() * others.length)];
+      }
+
+      state.apocalypseModeId = nextMode.id;
+      state.apocalypseDay = 1;
+      state.dayAccumulatorSimSec = 0;
+
+      const isOceanNow = state.outsideTag.startsWith("海洋盲盒");
+      const env = rollWeatherAndTemp(isOceanNow);
+      state.outsideTemp = env.temp;
+      state.outsideWeather = env.weather;
+
+      updateApocalypseHeaderUI();
+      updateOutsideWeatherUI();
+
+      const timeStr = customTimeStr || formatClockHHMM(new Date());
+      const prefix = isAutoMonthly ? "🗓️ 滿一個月，外界末世輪替為" : "☄️ 外界末世切換為";
+      addLog(
+        `${prefix}「${nextMode.icon} ${nextMode.name}」（屋外 ${env.temp}°C，${env.weather}），屋內依舊 17°C 恆溫無敵！`,
+        true,
+        timeStr
+      );
+      rollDailyBulletin(timeStr, true);
+    }
+
+    function parseVariantList(rawStr) {
+      if (!rawStr) return [];
+      return String(rawStr)
+        .split(/[、,，\n]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function formatClockHHMM(dateObj) {
+      const hh = String(dateObj.getHours()).padStart(2, "0");
+      const mm = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatDurationZh(totalMinutes) {
+      const mins = Math.max(1, Math.round(totalMinutes));
+      if (mins < 60) {
+        return `${mins}分鐘`;
+      }
+      const hours = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      if (remMins === 0) {
+        return `${hours}小時`;
+      }
+      return `${hours}小時${remMins}分`;
+    }
+
+    function formatStepSummary(action) {
+      const minS = action.minSteps ?? 10;
+      const maxS = action.maxSteps ?? minS;
+      if (action.stepPreset && STEP_PRESET_MAP[action.stepPreset]) {
+        return STEP_PRESET_MAP[action.stepPreset].label;
+      }
+      if (minS === maxS) {
+        return `${minS} 步`;
+      }
+      return `${minS}～${maxS} 步`;
+    }
+
+    function resolveStepConfig(presetKey, customValRaw) {
+      if (presetKey === "custom") {
+        const val = Math.max(0, Math.min(5000, parseInt(customValRaw, 10) || 0));
+        return { minSteps: val, maxSteps: val, stepPreset: "custom" };
+      }
+      const p = STEP_PRESET_MAP[presetKey] || STEP_PRESET_MAP["1-100"];
+      return { minSteps: p.minSteps, maxSteps: p.maxSteps, stepPreset: presetKey };
+    }
+
+    function toggleCustomStepVisibility(selectEl, boxEl, inputEl) {
+      const isCustom = selectEl.value === "custom";
+      boxEl.classList.toggle("visible", isCustom);
+      if (isCustom && !inputEl.value) {
+        inputEl.value = "150";
+      }
+    }
+
+    function randomCoordText(isOcean) {
+      const latNum = (Math.random() * 168 - 84).toFixed(1);
+      const lonNum = (Math.random() * 358 - 179).toFixed(1);
+      const latStr = `${Math.abs(latNum)}°${latNum >= 0 ? "N" : "S"}`;
+      const lonStr = `${Math.abs(lonNum)}°${lonNum >= 0 ? "E" : "W"}`;
+      const pool = isOcean ? OCEAN_BIOMES : LAND_BIOMES;
+      const biome = pool[Math.floor(Math.random() * pool.length)];
+      const kind = isOcean ? "海洋盲盒" : "陸地盲盒";
+      return {
+        tag: `${kind} · ${latStr}, ${lonStr}`,
+        biome,
+        isOcean
+      };
+    }
+
+    function rollWeatherAndTemp(isOcean) {
+      const mode = getCurrentApocalypseMode();
+      const weatherPool = mode.weathers || ["晴朗", "微風", "多雲"];
+      const weather = weatherPool[Math.floor(Math.random() * weatherPool.length)];
+      const [minT, maxT] = mode.tempRange || [15, 28];
+      let temp = Math.floor(Math.random() * (maxT - minT + 1)) + minT;
+
+      if (isOcean && mode.id !== "iceage") {
+        temp = Math.min(temp, 28);
+      }
+      if (weather === "薄霜" && temp > 2) {
+        temp = Math.floor(Math.random() * 4) - 2;
+      }
+      return { temp, weather };
+    }
+
+    function updateOutsideWeatherUI() {
+      const tempText = `${state.outsideTemp}°C`;
+      outsideTempLabelEl.textContent = tempText;
+      outsideWeatherLabelEl.textContent = state.outsideWeather;
+      monitorTempEl.textContent = tempText;
+      monitorWeatherEl.textContent = state.outsideWeather;
+      locationBadgeEl.textContent = state.outsideTag;
+    }
+
+    function renderLatestEventCard() {
+      if (!state.latestEvent) {
+        latestEventCardEl.style.display = "none";
+        return;
+      }
+      const ev = state.latestEvent;
+      latestEventCardEl.style.display = "block";
+      latestEventCardEl.innerHTML = `
+        <span class="event-tag">🌍 ${ev.category} · ${ev.timeStr || ""}</span>
+        <div><strong>【事件】</strong>${ev.event}</div>
+        <div class="event-followup"><strong>【後續】</strong>${ev.followup}</div>
+      `;
+    }
+
+    function triggerApocalypseEvent(customTimeStr = null) {
+      if (APOCALYPSE_EVENTS.length === 0) return;
+      const mode = getCurrentApocalypseMode();
+      let candidates = APOCALYPSE_EVENTS.filter((e) => e.id !== state.lastEventId);
+      if (candidates.length === 0) candidates = APOCALYPSE_EVENTS;
+
+      const preferred = candidates.filter((e) => mode.preferredCategories.includes(e.category));
+      const finalPool = preferred.length > 0 && Math.random() < 0.7 ? preferred : candidates;
+
+      const picked = finalPool[Math.floor(Math.random() * finalPool.length)];
+      const timeStr = customTimeStr || formatClockHHMM(new Date());
+
+      state.lastEventId = picked.id;
+      state.latestEvent = {
+        category: picked.category,
+        event: picked.event,
+        followup: picked.followup,
+        timeStr
+      };
+      addCleanLifeLog("⚡ " + (picked.event || "末世事件"));
+
+      renderLatestEventCard();
+      addLog(
+        `🌍【${picked.category}】${picked.event}`,
+        true,
+        timeStr,
+        `↳ 後續：${picked.followup}`,
+        "outside"
+      );
+    }
+
+    function applyDrawerState() {
+      mainGridEl.classList.toggle("drawer-collapsed", state.drawerCollapsed);
+      drawerStackEl.classList.toggle("hidden", state.drawerCollapsed);
+      toggleDrawerTopBtn.textContent = state.drawerCollapsed ? "🎛️ 展開調整／新增" : "🎛️ 收合調整／新增";
+      try {
+        localStorage.setItem(DRAWER_COLLAPSED_KEY, JSON.stringify(state.drawerCollapsed));
+      } catch (err) {
+        console.warn("儲存側邊面板狀態失敗：", err);
+      }
+      updateScale();
+    }
+
+    function setDrawerCollapsed(collapsed) {
+      state.drawerCollapsed = Boolean(collapsed);
+      applyDrawerState();
+    }
+
+    function loadDrawerCollapsed() {
+      try {
+        const raw = localStorage.getItem(DRAWER_COLLAPSED_KEY);
+        if (raw !== null) {
+          state.drawerCollapsed = JSON.parse(raw) === true;
+        }
+      } catch (err) {
+        state.drawerCollapsed = false;
+      }
+    }
+
+    function cloneBasePool(basePool) {
+      return basePool.map((item) => ({
+        ...item,
+        variants: Array.isArray(item.variants) ? [...item.variants] : []
+      }));
+    }
+
+    function loadActionOverrides() {
+      try {
+        const raw = localStorage.getItem(ACTION_OVERRIDES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveActionOverrides(overrides) {
+      localStorage.setItem(ACTION_OVERRIDES_KEY, JSON.stringify(overrides));
+    }
+
+    function loadCustomActions() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_ACTIONS_KEY);
+        return raw ? JSON.parse(raw) : { customHuman: [], customCat: [] };
+      } catch (err) {
+        return { customHuman: [], customCat: [] };
+      }
+    }
+
+    function saveCustomActions() {
+      const customHuman = HUMAN_ACTIONS.filter((a) => a.isCustom);
+      const customCat = CAT_ACTIONS.filter((a) => a.isCustom);
+      localStorage.setItem(CUSTOM_ACTIONS_KEY, JSON.stringify({ customHuman, customCat }));
+    }
+
+    function loadCustomEvents() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_EVENTS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveCustomEvents() {
+      const customList = APOCALYPSE_EVENTS.filter((e) => e.isCustom);
+      localStorage.setItem(CUSTOM_EVENTS_KEY, JSON.stringify(customList));
+    }
+
+    function rebuildEventPool() {
+      APOCALYPSE_EVENTS.length = 0;
+      APOCALYPSE_EVENTS.push(...BASE_APOCALYPSE_EVENTS.map((e) => ({ ...e })));
+      const customList = loadCustomEvents();
+      if (Array.isArray(customList)) {
+        APOCALYPSE_EVENTS.push(...customList.map((e) => ({ ...e })));
+      }
+    }
+
+    function applyOverridesToPool(pool, roleOverrides) {
+      if (!roleOverrides) return;
+      pool.forEach((act) => {
+        const ov = roleOverrides[act.id];
+        if (!ov) return;
+        if (typeof ov.minSimMin === "number") act.minSimMin = ov.minSimMin;
+        if (typeof ov.maxSimMin === "number") act.maxSimMin = ov.maxSimMin;
+        if (typeof ov.minSteps === "number") act.minSteps = ov.minSteps;
+        if (typeof ov.maxSteps === "number") act.maxSteps = ov.maxSteps;
+        if (typeof ov.stepPreset === "string") act.stepPreset = ov.stepPreset;
+        if (typeof ov.weight === "number") act.weight = ov.weight;
+        if (typeof ov.cooldownSimMin === "number") act.cooldownSimMin = ov.cooldownSimMin;
+        if (typeof ov.speech === "string") act.speech = ov.speech;
+        if (Array.isArray(ov.variants)) act.variants = [...ov.variants];
+      });
+    }
+
+    function rebuildActionPools() {
+      const overrides = loadActionOverrides();
+      const custom = loadCustomActions();
+
+      HUMAN_ACTIONS.length = 0;
+      HUMAN_ACTIONS.push(...cloneBasePool(BASE_HUMAN_ACTIONS));
+      if (Array.isArray(custom.customHuman)) {
+        HUMAN_ACTIONS.push(...cloneBasePool(custom.customHuman));
+      }
+      applyOverridesToPool(HUMAN_ACTIONS, overrides.me);
+
+      CAT_ACTIONS.length = 0;
+      CAT_ACTIONS.push(...cloneBasePool(BASE_CAT_ACTIONS));
+      if (Array.isArray(custom.customCat)) {
+        CAT_ACTIONS.push(...cloneBasePool(custom.customCat));
+      }
+      applyOverridesToPool(CAT_ACTIONS, overrides.cat);
+    }
+
+    function weightToFreqKey(weight) {
+      if (weight >= 2.0) return "high";
+      if (weight <= 0.95) return "low";
+      return "medium";
+    }
+
+    function refreshTuneActionDropdown(preferredActionId = null) {
+      const role = tuneRoleSelect.value;
+      const pool = role === "me" ? HUMAN_ACTIONS : CAT_ACTIONS;
+      tuneActionSelect.innerHTML = "";
+
+      pool.forEach((act) => {
+        const opt = document.createElement("option");
+        opt.value = act.id;
+        const hasVar = Array.isArray(act.variants) && act.variants.length > 0 ? "🎲" : "";
+        opt.textContent = `${hasVar}${act.label}（${formatStepSummary(act)}）`;
+        tuneActionSelect.appendChild(opt);
+      });
+
+      if (preferredActionId && pool.some((a) => a.id === preferredActionId)) {
+        tuneActionSelect.value = preferredActionId;
+      }
+      syncTuneFormFromSelectedAction();
+    }
+
+    function syncTuneFormFromSelectedAction() {
+      const role = tuneRoleSelect.value;
+      const pool = role === "me" ? HUMAN_ACTIONS : CAT_ACTIONS;
+      const selectedId = tuneActionSelect.value;
+      const act = pool.find((a) => a.id === selectedId) || pool[0];
+      if (!act) return;
+
+      tuneMinMinInput.value = act.minSimMin;
+      tuneMaxMinInput.value = act.maxSimMin;
+      tuneFreqSelect.value = weightToFreqKey(act.weight ?? 1.4);
+      tuneSpeechInput.value = act.speech || "";
+      tuneVariantsInput.value = Array.isArray(act.variants) ? act.variants.join("、") : "";
+
+      const presetKey = act.stepPreset || "1-100";
+      tuneStepPresetSelect.value = STEP_PRESET_MAP[presetKey] ? presetKey : "custom";
+      if (tuneStepPresetSelect.value === "custom") {
+        tuneCustomStepVal.value = act.minSteps ?? 100;
+      }
+      toggleCustomStepVisibility(tuneStepPresetSelect, tuneCustomStepBox, tuneCustomStepVal);
+
+      const varCount = Array.isArray(act.variants) ? act.variants.length : 0;
+      tuneQuickHintEl.textContent = `停留 ${formatDurationZh(act.minSimMin)}～${formatDurationZh(act.maxSimMin)} · 每次 ${formatStepSummary(act)}${varCount > 0 ? ` · 已設 ${varCount} 項隨機菜單` : ""}。`;
+    }
+
+    function populateLocationPresets() {
+      Object.entries(LOCATION_PRESETS).forEach(([key, item]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = item.label;
+        locationPresetSelect.appendChild(opt);
+      });
+    }
+
+    function buildBackupPayload() {
+      return {
+        app: "safe-house-dollhouse",
+        version: 4,
+        exportedAt: new Date().toISOString(),
+        actionOverrides: loadActionOverrides(),
+        customActions: {
+          customHuman: HUMAN_ACTIONS.filter((a) => a.isCustom),
+          customCat: CAT_ACTIONS.filter((a) => a.isCustom)
+        },
+        customEvents: APOCALYPSE_EVENTS.filter((e) => e.isCustom),
+        simState: {
+          steps: state.steps,
+          dirIndex: state.dirIndex,
+          apocalypseModeId: state.apocalypseModeId,
+          apocalypseDay: state.apocalypseDay,
+          dayAccumulatorSimSec: state.dayAccumulatorSimSec,
+          ambienceAccumulatorSimSec: state.ambienceAccumulatorSimSec,
+          scentCandle: state.scentCandle,
+          musicPlaylist: state.musicPlaylist,
+          dailyBulletin: state.dailyBulletin,
+          bulletinTimeStr: state.bulletinTimeStr,
+          outsideTag: state.outsideTag,
+          outsideTemp: state.outsideTemp,
+          outsideWeather: state.outsideWeather,
+          timeScale: state.timeScale,
+          outsideAccumulatorSimSec: state.outsideAccumulatorSimSec,
+          eventAccumulatorSimSec: state.eventAccumulatorSimSec,
+          latestEvent: state.latestEvent,
+          logs: state.logs.slice(0, 60),
+          entities: state.entities
+        }
+      };
+    }
+
+    function downloadJsonFile(jsonText) {
+      const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `safe-house-backup-${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openJsonModal(mode) {
+      jsonModalBackdrop.classList.add("open");
+      jsonStatus.textContent = "";
+      jsonModalActions.innerHTML = "";
+
+      if (mode === "export") {
+        const jsonText = JSON.stringify(buildBackupPayload(), null, 2);
+        jsonModalTitle.textContent = "📤 匯出 JSON 備份";
+        jsonModalDesc.textContent = "已自動下載 .json 備份檔（含自訂動作、隨機菜單、香氛歌單、末世進度與自訂事件）；你也可以直接複製下方文字留存。";
+        jsonFileRow.style.display = "none";
+        jsonTextarea.readOnly = true;
+        jsonTextarea.value = jsonText;
+        downloadJsonFile(jsonText);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "primary";
+        copyBtn.textContent = "📋 複製 JSON 文字";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(jsonText);
+            jsonStatus.textContent = "已複製 JSON 到剪貼簿！";
+          } catch (err) {
+            jsonTextarea.select();
+            document.execCommand("copy");
+            jsonStatus.textContent = "已選取／複製 JSON 文字！";
+          }
+        });
+
+        const reDownloadBtn = document.createElement("button");
+        reDownloadBtn.type = "button";
+        reDownloadBtn.textContent = "💾 重新下載 .json";
+        reDownloadBtn.addEventListener("click", () => {
+          downloadJsonFile(jsonText);
+          jsonStatus.textContent = "已再次下載 .json 檔案！";
+        });
+
+        jsonModalActions.appendChild(copyBtn);
+        jsonModalActions.appendChild(reDownloadBtn);
+      } else {
+        jsonModalTitle.textContent = "📥 匯入 JSON 備份";
+        jsonModalDesc.textContent = "選擇之前匯出的 .json 檔案，或把備份 JSON 文字貼到下方後點「確認匯入」。";
+        jsonFileRow.style.display = "flex";
+        jsonFileInput.value = "";
+        jsonTextarea.readOnly = false;
+        jsonTextarea.value = "";
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.className = "primary";
+        confirmBtn.textContent = "✅ 確認匯入並覆蓋";
+        confirmBtn.addEventListener("click", () => {
+          applyImportedJson(jsonTextarea.value);
+        });
+
+        jsonModalActions.appendChild(confirmBtn);
+      }
+    }
+
+    function closeJsonModal() {
+      jsonModalBackdrop.classList.remove("open");
+    }
+
+    function applyImportedJson(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) {
+        jsonStatus.textContent = "請先選擇檔案或貼上 JSON 內容。";
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (err) {
+        jsonStatus.textContent = "JSON 格式有誤，請檢查括號或逗號是否完整。";
+        return;
+      }
+
+      if (!parsed || typeof parsed !== "object") {
+        jsonStatus.textContent = "無效的備份資料結構。";
+        return;
+      }
+
+      const overrides = parsed.actionOverrides && typeof parsed.actionOverrides === "object" ? parsed.actionOverrides : {};
+      const customActions = parsed.customActions && typeof parsed.customActions === "object"
+        ? {
+            customHuman: Array.isArray(parsed.customActions.customHuman) ? parsed.customActions.customHuman : [],
+            customCat: Array.isArray(parsed.customActions.customCat) ? parsed.customActions.customCat : []
+          }
+        : { customHuman: [], customCat: [] };
+      const customEvents = Array.isArray(parsed.customEvents) ? parsed.customEvents : [];
+
+      saveActionOverrides(overrides);
+      localStorage.setItem(CUSTOM_ACTIONS_KEY, JSON.stringify(customActions));
+      localStorage.setItem(CUSTOM_EVENTS_KEY, JSON.stringify(customEvents));
+      rebuildActionPools();
+      rebuildEventPool();
+      refreshTuneActionDropdown();
+
+      if (parsed.simState && typeof parsed.simState === "object") {
+        const s = parsed.simState;
+        if (typeof s.steps === "number") state.steps = s.steps;
+        if (typeof s.dirIndex === "number") state.dirIndex = s.dirIndex;
+        if (typeof s.apocalypseModeId === "string") state.apocalypseModeId = s.apocalypseModeId;
+        if (typeof s.apocalypseDay === "number") state.apocalypseDay = s.apocalypseDay;
+        if (typeof s.dayAccumulatorSimSec === "number") state.dayAccumulatorSimSec = s.dayAccumulatorSimSec;
+        if (typeof s.ambienceAccumulatorSimSec === "number") state.ambienceAccumulatorSimSec = s.ambienceAccumulatorSimSec;
+        if (typeof s.scentCandle === "string") state.scentCandle = s.scentCandle;
+        if (typeof s.musicPlaylist === "string") state.musicPlaylist = s.musicPlaylist;
+        if (typeof s.dailyBulletin === "string") state.dailyBulletin = s.dailyBulletin;
+        if (typeof s.bulletinTimeStr === "string") state.bulletinTimeStr = s.bulletinTimeStr;
+        if (typeof s.outsideTag === "string") state.outsideTag = s.outsideTag;
+        if (typeof s.outsideTemp === "number") state.outsideTemp = s.outsideTemp;
+        if (typeof s.outsideWeather === "string") state.outsideWeather = s.outsideWeather;
+        if (s.timeScale === 1 || s.timeScale === 60) state.timeScale = s.timeScale;
+        if (typeof s.outsideAccumulatorSimSec === "number") state.outsideAccumulatorSimSec = s.outsideAccumulatorSimSec;
+        if (typeof s.eventAccumulatorSimSec === "number") state.eventAccumulatorSimSec = s.eventAccumulatorSimSec;
+        if (s.latestEvent && typeof s.latestEvent === "object") state.latestEvent = s.latestEvent;
+        if (Array.isArray(s.logs)) state.logs = s.logs.slice(0, 60);
+        if (s.entities && s.entities.me && s.entities.shibao && s.entities.guoguo) {
+          state.entities = s.entities;
+        }
+      }
+
+      state.lastRealMs = Date.now();
+      facingLabelEl.textContent = DIRECTIONS[state.dirIndex] || "東南向";
+      updateApocalypseHeaderUI();
+      updateAmbienceUI();
+      renderDailyBulletinUI();
+      updateOutsideWeatherUI();
+      renderLatestEventCard();
+      updateStepUI();
+      updateSpeedUI();
+      renderLogs();
+      renderEntities();
+      saveSimulationState();
+      addLog("📥 已從 JSON 備份還原自訂動作、菜單清單、香氛歌單與末世狀態！");
+      jsonStatus.textContent = "匯入成功！資料已更新並儲存。";
+      setTimeout(() => {
+        closeJsonModal();
+      }, 500);
+    }
+
+    function saveSimulationState() {
+      try {
+        localStorage.setItem(
+          SAVE_STATE_KEY,
+          JSON.stringify({
+            steps: state.steps,
+            dirIndex: state.dirIndex,
+            apocalypseModeId: state.apocalypseModeId,
+            apocalypseDay: state.apocalypseDay,
+            dayAccumulatorSimSec: state.dayAccumulatorSimSec,
+            ambienceAccumulatorSimSec: state.ambienceAccumulatorSimSec,
+            scentCandle: state.scentCandle,
+            musicPlaylist: state.musicPlaylist,
+            dailyBulletin: state.dailyBulletin,
+            bulletinTimeStr: state.bulletinTimeStr,
+            outsideTag: state.outsideTag,
+            outsideTemp: state.outsideTemp,
+            outsideWeather: state.outsideWeather,
+            timeScale: state.timeScale,
+            lastRealMs: Date.now(),
+            outsideAccumulatorSimSec: state.outsideAccumulatorSimSec,
+            eventAccumulatorSimSec: state.eventAccumulatorSimSec,
+            lastEventId: state.lastEventId,
+            latestEvent: state.latestEvent,
+            logs: state.logs.slice(0, 60),
+            entities: state.entities
+          })
+        );
+      } catch (err) {
+        console.warn("儲存安全屋狀態失敗：", err);
+      }
+    }
+
+    function loadSimulationState() {
+      try {
+        const raw = localStorage.getItem(SAVE_STATE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (typeof saved.steps === "number") state.steps = saved.steps;
+        if (typeof saved.dirIndex === "number") state.dirIndex = saved.dirIndex;
+        if (typeof saved.apocalypseModeId === "string") state.apocalypseModeId = saved.apocalypseModeId;
+        if (typeof saved.apocalypseDay === "number") state.apocalypseDay = saved.apocalypseDay;
+        if (typeof saved.dayAccumulatorSimSec === "number") state.dayAccumulatorSimSec = saved.dayAccumulatorSimSec;
+        if (typeof saved.ambienceAccumulatorSimSec === "number") {
+          state.ambienceAccumulatorSimSec = saved.ambienceAccumulatorSimSec;
+        }
+        if (typeof saved.scentCandle === "string") state.scentCandle = saved.scentCandle;
+        if (typeof saved.musicPlaylist === "string") state.musicPlaylist = saved.musicPlaylist;
+        if (typeof saved.dailyBulletin === "string") state.dailyBulletin = saved.dailyBulletin;
+        if (typeof saved.bulletinTimeStr === "string") state.bulletinTimeStr = saved.bulletinTimeStr;
+        if (typeof saved.outsideTag === "string") state.outsideTag = saved.outsideTag;
+        if (typeof saved.outsideTemp === "number") state.outsideTemp = saved.outsideTemp;
+        if (typeof saved.outsideWeather === "string") state.outsideWeather = saved.outsideWeather;
+        if (saved.timeScale === 1 || saved.timeScale === 60) state.timeScale = saved.timeScale;
+        if (typeof saved.outsideAccumulatorSimSec === "number") {
+          state.outsideAccumulatorSimSec = saved.outsideAccumulatorSimSec;
+        }
+        if (typeof saved.eventAccumulatorSimSec === "number") {
+          state.eventAccumulatorSimSec = saved.eventAccumulatorSimSec;
+        }
+        if (typeof saved.lastEventId === "string") state.lastEventId = saved.lastEventId;
+        if (saved.latestEvent && typeof saved.latestEvent === "object") state.latestEvent = saved.latestEvent;
+        if (Array.isArray(saved.logs)) state.logs = saved.logs;
+        if (saved.entities && saved.entities.me && saved.entities.shibao && saved.entities.guoguo) {
+          state.entities = saved.entities;
+        }
+        return typeof saved.lastRealMs === "number" ? saved.lastRealMs : Date.now();
+      } catch (err) {
+        console.warn("讀取安全屋狀態失敗：", err);
+        return false;
+      }
+    }
+
+    function getTimePeriodName(hour) {
+      if (hour >= 5 && hour <= 10) return "早晨";
+      if (hour >= 11 && hour <= 16) return "午后";
+      if (hour >= 17 && hour <= 18) return "黃昏";
+      if (hour >= 19 && hour <= 23) return "夜晚";
+      return "深夜";
+    }
+
+    function updateRealClock() {
+      const now = new Date();
+      const period = getTimePeriodName(now.getHours());
+      clockLabelEl.textContent = `${formatClockHHMM(now)} · ${period}`;
+    }
+
+    function updateSpeedUI() {
+      if (state.timeScale === 60) {
+        speedBadgeEl.textContent = "60x 加速";
+        speedToggleBtn.textContent = "⏩ 切回 1x 同步";
+        speedToggleBtn.classList.add("speed-active");
+      } else {
+        speedBadgeEl.textContent = "1x 同步";
+        speedToggleBtn.textContent = "⏱️ 切至 60x 加速";
+        speedToggleBtn.classList.remove("speed-active");
+      }
+    }
+
+    function randomBetween(min, max) {
+      const low = Math.max(0, Math.min(min, max));
+      const high = Math.max(low, Math.max(min, max));
+      return Math.floor(Math.random() * (high - low + 1)) + low;
+    }
+
+    function pickWeightedAction(actions) {
+      const totalWeight = actions.reduce((sum, act) => sum + (act.weight ?? 1), 0);
+      let r = Math.random() * totalWeight;
+      for (const act of actions) {
+        r -= (act.weight ?? 1);
+        if (r <= 0) return act;
+      }
+      return actions[actions.length - 1];
+    }
+
+    function resolveActionSpeechAndLabel(action) {
+      const variants = Array.isArray(action.variants) ? action.variants.filter(Boolean) : [];
+      const chosenItem = variants.length > 0 ? variants[Math.floor(Math.random() * variants.length)] : null;
+      let speech = action.speech || action.label;
+
+      if (chosenItem) {
+        if (speech.includes("{item}")) {
+          speech = speech.replace(/\{item\}/g, chosenItem);
+        } else {
+          speech = `${speech}（${chosenItem}）`;
+        }
+      } else {
+        speech = speech.replace(/\{item\}/g, "");
+      }
+
+      const displayLabel = chosenItem ? `${action.label}：${chosenItem}` : action.label;
+      return { speech, displayLabel, chosenItem };
+    }
+
+    function createEntityDom(key, data) {
+      const wrap = document.createElement("div");
+      wrap.className = "entity";
+
+      const bubble = document.createElement("div");
+      bubble.className = "speech-bubble";
+      bubble.textContent = data.speech;
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar " + (key === "me" ? "human" : key === "shibao" ? "cat-shibao" : "cat-guoguo");
+      avatar.textContent = key === "me" ? "🧋" : key === "shibao" ? "🐱" : "🐈‍⬛";
+
+      const label = document.createElement("div");
+      label.className = "entity-name";
+      label.textContent = data.name;
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(avatar);
+      wrap.appendChild(label);
+
+      entityDomMap[key] = { wrap, bubble };
+      return wrap;
+    }
+
+    function renderEntities() {
+      const entries = Object.entries(state.entities);
+      const offsetMap = {};
+
+      entries.forEach(([key, data], idx) => {
+        const floor = data.floor === 1 ? 1 : 2;
+        const bucketX = Math.round((Number(data.x) || 0) / 25);
+        const bucketY = Math.round((Number(data.y) || 0) / 25);
+        const slotKey = `${floor}_${bucketX}_${bucketY}`;
+
+        if (!offsetMap[slotKey]) {
+          offsetMap[slotKey] = [];
+        }
+        offsetMap[slotKey].push({ key, idx });
+      });
+
+      const offsets = [
+        { dx: 0, dy: 0 },
+        { dx: 24, dy: -6 },
+        { dx: -24, dy: -6 },
+        { dx: 14, dy: 18 }
+      ];
+
+      entries.forEach(([key, data], idx) => {
+        if (!entityDomMap[key]) {
+          createEntityDom(key, data);
+        }
+        const { wrap, bubble } = entityDomMap[key];
+        bubble.textContent = data.speech;
+
+        const floor = data.floor === 1 ? 1 : 2;
+        const bucketX = Math.round((Number(data.x) || 0) / 25);
+        const bucketY = Math.round((Number(data.y) || 0) / 25);
+        const slotKey = `${floor}_${bucketX}_${bucketY}`;
+        const group = offsetMap[slotKey] || [];
+        const posInGroup = group.findIndex((item) => item.key === key);
+        const shift = offsets[posInGroup] || { dx: posInGroup * 18, dy: 0 };
+
+        const baseX = Number(data.x) || 0;
+        const baseY = Number(data.y) || 0;
+        wrap.style.left = (baseX + shift.dx) + "px";
+        wrap.style.top = (baseY + shift.dy) + "px";
+        wrap.style.zIndex = String(10 + posInGroup + idx);
+
+        const targetParent = floor === 1 ? floor1El : floor2El;
+        if (wrap.parentElement !== targetParent) {
+          targetParent.appendChild(wrap);
+        }
+      });
+    }
+
+    function renderLogs() {
+      logListEl.innerHTML = "";
+      state.logs.slice(0, 60).forEach((entry) => {
+        const item = document.createElement("div");
+        const styleType = entry.logType || (entry.isOutside ? "outside" : "normal");
+        item.className = "log-item" + (styleType === "outside" ? " outside" : styleType === "bulletin" ? " bulletin" : "");
+        const followupHtml = entry.followup ? `<span class="log-followup">${entry.followup}</span>` : "";
+        item.innerHTML = `<span class="log-time">${entry.timeStr}</span>${entry.text}${followupHtml}`;
+        logListEl.appendChild(item);
+      });
+    }
+
+    function addLog(text, isOutside = false, customTimeStr = null, followup = null, logType = null) {
+      const timeStr = customTimeStr || formatClockHHMM(new Date());
+      const resolvedType = logType || (isOutside ? "outside" : "normal");
+      state.logs.unshift({ timeStr, text, isOutside, followup, logType: resolvedType });
+      if (state.logs.length > 60) {
+        state.logs.length = 60;
+      }
+      renderLogs();
+    }
+
+    function setActiveFloor(floorNum, followMe = false) {
+      state.activeFloor = floorNum;
+      tabF1El.classList.toggle("active", floorNum === 1);
+      tabF2El.classList.toggle("active", floorNum === 2);
+      blockF1El.classList.toggle("active", floorNum === 1);
+      blockF2El.classList.toggle("active", floorNum === 2);
+      if (followMe) {
+        updateScale();
+      }
+    }
+
+    function updateStepUI() {
+      stepCountEl.textContent = state.steps;
+      moveHouseBtn.disabled = state.steps < MOVE_COST_STEPS;
+    }
+
+    function addSteps(amount) {
+      state.steps += amount;
+      updateStepUI();
+    }
+
+    function applyAction(key, action, options = {}) {
+      const { switchTabIfMe = false, recordLog = false, timeStr = null } = options;
+      const ent = state.entities[key];
+      let targetX = action.x;
+      let targetY = action.y;
+      const resolved = resolveActionSpeechAndLabel(action);
+      let speech = resolved.speech;
+
+      if (action.id === "window" || action.id === "cat_window") {
+        const useF2 = action.id === "window" ? state.activeFloor === 2 && Math.random() < 0.65 : Math.random() < 0.25;
+        if (useF2) {
+          const spot = WINDOW_SPOTS.f2EastWindow[Math.floor(Math.random() * WINDOW_SPOTS.f2EastWindow.length)];
+          targetX = spot.x;
+          targetY = spot.y;
+          speech = key === "me" ? `在${spot.label}看${DIRECTIONS[state.dirIndex]}` : `喵～（${spot.label}看景）`;
+          ent.floor = 2;
+        } else {
+          const pool = Math.random() < 0.3 ? WINDOW_SPOTS.f1KitchenEast : WINDOW_SPOTS.f1SouthCatio;
+          const spot = pool[Math.floor(Math.random() * pool.length)];
+          targetX = spot.x;
+          targetY = spot.y;
+          speech = key === "me" ? `在${spot.label}看${DIRECTIONS[state.dirIndex]}` : `喵～（${spot.label}看外面）`;
+          ent.floor = 1;
+        }
+      } else {
+        ent.floor = action.floor;
+      }
+
+      const simDurationMin = randomBetween(Math.max(1, action.minSimMin), Math.max(1, action.maxSimMin));
+      const durationLabel = formatDurationZh(simDurationMin);
+      const gainedSteps = randomBetween(action.minSteps ?? 10, action.maxSteps ?? (action.minSteps ?? 10));
+
+      ent.x = targetX;
+      ent.y = targetY;
+      ent.speech = speech;
+      const speechPart = speech ? "「" + speech + "」" : "";
+      addCleanLifeLog((ent.name || "角色") + "：" + action.label + speechPart);
+      ent.holdSimSec = simDurationMin * 60;
+      ent.cooldowns[action.id] = (action.cooldownSimMin || 30) * 60;
+
+      // 只有非貓角色抽到有 catBuddyChance 的動作時，才有機會揪貓一起
+      const isCatRole = ent.role === "cat" || ["shibao", "guoguo"].includes(ent.id);
+      if (!isCatRole && action.catBuddyChance && Math.random() < action.catBuddyChance) {
+        const catKeys = ["shibao", "guoguo"].filter(
+          (k) => state.entities && state.entities[k] && state.entities[k] !== ent
+        );
+        const pickedCats = catKeys.sort(() => Math.random() - 0.5).slice(0, 1);
+
+        pickedCats.forEach((catKey, idx) => {
+          const catEnt = state.entities[catKey];
+          catEnt.floor = action.floor;
+          // 完全疊在一起：用 targetX、targetY；想微錯開可改成 targetX + idx * 3
+          catEnt.x = targetX;
+          catEnt.y = targetY;
+          catEnt.speech = "喵～（跟" + (ent.name || "屋主") + "一起" + action.label + "）";
+          catEnt.holdSimSec = Math.min(catEnt.holdSimSec || 600, ent.holdSimSec);
+          addCleanLifeLog((catEnt.name || catKey) + "：一起" + action.label + "「" + catEnt.speech + "」");
+        });
+      }
+      addSteps(gainedSteps);
+      if (recordLog) {
+        addLog(`${ent.name}${resolved.displayLabel}（${durationLabel}，+${gainedSteps} 步）`, false, timeStr);
+      }
+      if (key === "me" && switchTabIfMe) {
+        setActiveFloor(ent.floor, true);
+      }
+      if (typeof renderEntities === "function") renderEntities();
+      return { simDurationMin, durationLabel, gainedSteps, displayLabel: resolved.displayLabel };
+    }
+
+    function getTimeSlotFromHour(hour) {
+      if (hour >= 23 || hour < 7) return "night";
+      if (hour >= 6 && hour < 12) return "morning";
+      if (hour >= 12 && hour < 14) return "noon";
+      if (hour >= 14 && hour < 18) return "afternoon";
+      return "evening";
+    }
+    function pickNextActionFor(key, currentHour = new Date().getHours()) {
+      const ent = state.entities[key];
+      const pool = key === "me" ? HUMAN_ACTIONS : CAT_ACTIONS;
+      const currentSlot = getTimeSlotFromHour(currentHour);
+
+      // 1. 先過濾冷卻時間 + 適合時段（"any" 或沒填 timeSlot 隨時可做）
+      const slotAndCooldownOk = pool.filter((act) => {
+        const cooledDown = (ent.cooldowns[act.id] || 0) <= 0;
+        const slot = act.timeSlot || "any";
+        const slotOk = slot === "any" || slot === currentSlot;
+        return cooledDown && slotOk;
+      });
+
+      // 2. 如果該時段沒有冷卻好的動作，退一步只看時段符合的動作（避免白天硬塞 night 的睡覺動作）
+      const slotOnlyOk = pool.filter((act) => {
+        const slot = act.timeSlot || "any";
+        return slot === "any" || slot === currentSlot;
+      });
+
+      const candidates =
+        slotAndCooldownOk.length > 0
+          ? slotAndCooldownOk
+          : slotOnlyOk.length > 0
+          ? slotOnlyOk
+          : pool;
+
+      return pickWeightedAction(candidates);
+    }
+
+    function advanceSimulationBySimSec(deltaSimSec, options = {}) {
+      const { recordCatchupLogs = false, referenceTimeMs = Date.now() } = options;
+      if (deltaSimSec <= 0) return;
+
+      const safeDeltaSimSec = Math.min(deltaSimSec, 24 * 3600);
+      const stepChunk = 15;
+      let remaining = safeDeltaSimSec;
+      let elapsedSimMs = 0;
+
+      while (remaining > 0) {
+        const dt = Math.min(stepChunk, remaining);
+        const stepDate = new Date(referenceTimeMs + elapsedSimMs);
+        const approxTimeStr = formatClockHHMM(stepDate);
+        const currentHour = stepDate.getHours();
+        elapsedSimMs += dt * 1000;
+
+        ["me", "shibao", "guoguo"].forEach((key) => {
+          const ent = state.entities[key];
+          Object.keys(ent.cooldowns).forEach((actId) => {
+            if (ent.cooldowns[actId] > 0) {
+              ent.cooldowns[actId] = Math.max(0, ent.cooldowns[actId] - dt);
+            }
+          });
+
+          if (ent.holdSimSec > 0) {
+            ent.holdSimSec = Math.max(0, ent.holdSimSec - dt);
+            return;
+          }
+
+          const nextAct = pickNextActionFor(key, currentHour);
+          applyAction(key, nextAct, {
+            switchTabIfMe: false,
+            recordLog: recordCatchupLogs,
+            timeStr: approxTimeStr
+          });
+        });
+
+        state.outsideAccumulatorSimSec += dt;
+        const outsideIntervalSimSec = 1800;
+        if (state.outsideAccumulatorSimSec >= outsideIntervalSimSec) {
+          state.outsideAccumulatorSimSec -= outsideIntervalSimSec;
+          const isOceanNow = state.outsideTag.startsWith("海洋盲盒");
+          const rolled = rollWeatherAndTemp(isOceanNow);
+          state.outsideTemp = rolled.temp;
+          state.outsideWeather = rolled.weather;
+          updateOutsideWeatherUI();
+        }
+        
+
+
+
+        // 每 4 模擬小時自然替換香氛或背景歌單
+        state.ambienceAccumulatorSimSec += dt;
+        if (state.ambienceAccumulatorSimSec >= AMBIENCE_INTERVAL_SIM_SEC) {
+          state.ambienceAccumulatorSimSec -= AMBIENCE_INTERVAL_SIM_SEC;
+          if (Math.random() < 0.5) {
+            rollScentCandle(approxTimeStr, recordCatchupLogs);
+          } else {
+            rollMusicPlaylist(approxTimeStr, recordCatchupLogs);
+          }
+        }
+
+        // 每 24 模擬小時更新「每日末世速報」，滿 30 天自動切換另一種末世類型
+        state.dayAccumulatorSimSec += dt;
+        if (state.dayAccumulatorSimSec >= DAY_SIM_SEC) {
+          state.dayAccumulatorSimSec -= DAY_SIM_SEC;
+          state.apocalypseDay += 1;
+          if (state.apocalypseDay > APOCALYPSE_CYCLE_DAYS) {
+            switchApocalypseMode(null, approxTimeStr, true);
+          } else {
+            updateApocalypseHeaderUI();
+            rollDailyBulletin(approxTimeStr, true);
+          }
+        }
+
+        // 末世突發事件：平均每天約 1～2 次（每 16 模擬小時隨機觸發 1 次）
+        state.eventAccumulatorSimSec += dt;
+        if (state.eventAccumulatorSimSec >= EVENT_INTERVAL_SIM_SEC) {
+          state.eventAccumulatorSimSec -= EVENT_INTERVAL_SIM_SEC;
+          triggerApocalypseEvent(approxTimeStr);
+        }
+
+        remaining -= dt;
+      }
+    }
+
+    function syncRealElapsedTime() {
+      const nowMs = Date.now();
+      const realElapsedSec = Math.max(0, (nowMs - state.lastRealMs) / 1000);
+      state.lastRealMs = nowMs;
+      updateRealClock();
+
+      if (realElapsedSec > 0) {
+        const deltaSimSec = realElapsedSec * state.timeScale;
+        const shouldRecordCatchup = realElapsedSec >= 8;
+        const startTimeMs = nowMs - realElapsedSec * 1000;
+        advanceSimulationBySimSec(deltaSimSec, {
+          recordCatchupLogs: shouldRecordCatchup,
+          referenceTimeMs: startTimeMs
+        });
+        renderEntities();
+        saveSimulationState();
+      }
+    }
+
+    function updateScale() {
+      if (state.autoScale) {
+        const availWidth = viewportWrapperEl.clientWidth - 28;
+        const naturalWidth = state.activeFloor === 1 ? 688 : 588;
+        const maxScale = state.drawerCollapsed ? 1.35 : 1.15;
+        const ratio = Math.min(maxScale, Math.max(0.5, availWidth / naturalWidth));
+        state.scale = Number(ratio.toFixed(2));
+      }
+      scaleHolderEl.style.transform = `scale(${state.scale})`;
+      const naturalHeight = 516;
+      scaleHolderEl.style.height = `${naturalHeight * state.scale}px`;
+    }
+
+    apocPillBtn.addEventListener("click", () => {
+      switchApocalypseMode(null, null, false);
+      saveSimulationState();
+    });
+
+    scentPillBtn.addEventListener("click", () => {
+      rollScentCandle(null, true);
+      saveSimulationState();
+    });
+
+    musicPillBtn.addEventListener("click", () => {
+      rollMusicPlaylist(null, true);
+      saveSimulationState();
+    });
+
+    refreshBulletinBtn.addEventListener("click", () => {
+      rollDailyBulletin(null, true);
+      saveSimulationState();
+    });
+
+    triggerEventNowBtn.addEventListener("click", () => {
+      triggerApocalypseEvent();
+      saveSimulationState();
+    });
+
+    customEventForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const category = document.getElementById("eventCategory").value;
+      const eventText = document.getElementById("eventText").value.trim();
+      const eventFollowup = document.getElementById("eventFollowup").value.trim();
+      if (!eventText || !eventFollowup) return;
+
+      const newEv = {
+        id: "custom_ev_" + Date.now(),
+        category,
+        event: eventText,
+        followup: eventFollowup,
+        isCustom: true
+      };
+
+      APOCALYPSE_EVENTS.push(newEv);
+      saveCustomEvents();
+
+      const timeStr = formatClockHHMM(new Date());
+      state.lastEventId = newEv.id;
+      state.latestEvent = {
+        category: newEv.category,
+        event: newEv.event,
+        followup: newEv.followup,
+        timeStr
+      };
+      renderLatestEventCard();
+      addLog(`🌍【${newEv.category}】${newEv.event}`, true, timeStr, `↳ 後續：${newEv.followup}`, "outside");
+      saveSimulationState();
+
+      document.getElementById("eventText").value = "";
+      document.getElementById("eventFollowup").value = "";
+    });
+
+    exportJsonBtn.addEventListener("click", () => openJsonModal("export"));
+    importJsonBtn.addEventListener("click", () => openJsonModal("import"));
+    closeJsonModalBtn.addEventListener("click", closeJsonModal);
+    jsonModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === jsonModalBackdrop) closeJsonModal();
+    });
+
+    jsonFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        jsonTextarea.value = String(ev.target.result || "");
+        jsonStatus.textContent = `已載入檔案「${file.name}」，請點「確認匯入並覆蓋」。`;
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    toggleDrawerTopBtn.addEventListener("click", () => setDrawerCollapsed(!state.drawerCollapsed));
+    collapseDrawerBtn.addEventListener("click", () => setDrawerCollapsed(true));
+    expandDrawerBtn.addEventListener("click", () => setDrawerCollapsed(false));
+
+    tuneStepPresetSelect.addEventListener("change", () => {
+      toggleCustomStepVisibility(tuneStepPresetSelect, tuneCustomStepBox, tuneCustomStepVal);
+    });
+
+    actionStepPresetSelect.addEventListener("change", () => {
+      toggleCustomStepVisibility(actionStepPresetSelect, actionCustomStepBox, actionCustomStepVal);
+    });
+
+    tuneRoleSelect.addEventListener("change", () => {
+      refreshTuneActionDropdown();
+    });
+
+    tuneActionSelect.addEventListener("change", () => {
+      syncTuneFormFromSelectedAction();
+    });
+
+    tuneActionForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = tuneRoleSelect.value;
+      const actionId = tuneActionSelect.value;
+      const minVal = Math.max(1, Math.min(1440, parseInt(tuneMinMinInput.value, 10) || 5));
+      const maxVal = Math.max(minVal, Math.min(1440, parseInt(tuneMaxMinInput.value, 10) || minVal));
+      const freqMeta = FREQUENCY_MAP[tuneFreqSelect.value] || FREQUENCY_MAP.medium;
+      const stepCfg = resolveStepConfig(tuneStepPresetSelect.value, tuneCustomStepVal.value);
+      const speechVal = tuneSpeechInput.value.trim();
+      const variantsVal = parseVariantList(tuneVariantsInput.value);
+
+      const overrides = loadActionOverrides();
+      if (!overrides[role]) overrides[role] = {};
+      overrides[role][actionId] = {
+        minSimMin: minVal,
+        maxSimMin: maxVal,
+        minSteps: stepCfg.minSteps,
+        maxSteps: stepCfg.maxSteps,
+        stepPreset: stepCfg.stepPreset,
+        weight: freqMeta.weight,
+        cooldownSimMin: freqMeta.cooldownSimMin,
+        speech: speechVal,
+        variants: variantsVal
+      };
+      saveActionOverrides(overrides);
+      rebuildActionPools();
+
+      const pool = role === "me" ? HUMAN_ACTIONS : CAT_ACTIONS;
+      const updatedAct = pool.find((a) => a.id === actionId);
+      if (updatedAct) {
+        const preview = resolveActionSpeechAndLabel(updatedAct);
+        if (role === "me" && state.entities.me.speech) {
+          state.entities.me.speech = preview.speech;
+        }
+        if (role === "cat") {
+          state.entities.shibao.speech = preview.speech;
+          state.entities.guoguo.speech = preview.speech;
+        }
+        renderEntities();
+        const varNote = variantsVal.length > 0 ? `（含 ${variantsVal.length} 項隨機菜單）` : "";
+        addLog(`🎛️ 已更新「${updatedAct.label}」${varNote}：${formatDurationZh(minVal)}～${formatDurationZh(maxVal)}，增加 ${formatStepSummary(updatedAct)}。`);
+      }
+
+      refreshTuneActionDropdown(actionId);
+      saveSimulationState();
+    });
+
+    resetAllDefaultsBtn.addEventListener("click", () => {
+      localStorage.removeItem(ACTION_OVERRIDES_KEY);
+      localStorage.removeItem(CUSTOM_ACTIONS_KEY);
+      localStorage.removeItem(CUSTOM_EVENTS_KEY);
+      rebuildActionPools();
+      rebuildEventPool();
+      refreshTuneActionDropdown();
+      addLog("🔄 已還原所有內建動作與末世事件庫為預設值。");
+      saveSimulationState();
+    });
+
+    speedToggleBtn.addEventListener("click", () => {
+      syncRealElapsedTime();
+      state.timeScale = state.timeScale === 1 ? 60 : 1;
+      updateSpeedUI();
+      addLog(
+        state.timeScale === 60
+          ? "⏩ 已切換為「60x 加速」（現實 1 秒 ＝ 模擬 1 分鐘），切分頁一樣照跑！"
+          : "⏱️ 已切換為「1x 同步」（跟隨現實生活分鐘節奏）。"
+      );
+      saveSimulationState();
+    });
+
+    customActionForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("targetRole").value;
+      const presetKey = locationPresetSelect.value;
+      const label = document.getElementById("actionLabel").value.trim();
+      const variants = parseVariantList(document.getElementById("actionVariants").value);
+      const speechInput = document.getElementById("actionSpeech").value.trim();
+      const freqKey = document.getElementById("actionFreq").value;
+      const durKey = document.getElementById("actionDuration").value;
+      const stepCfg = resolveStepConfig(actionStepPresetSelect.value, actionCustomStepVal.value);
+
+      if (!label) return;
+      const preset = LOCATION_PRESETS[presetKey];
+      const freq = FREQUENCY_MAP[freqKey];
+      const dur = DURATION_MAP[durKey];
+
+      const fallbackSpeech = variants.length > 0 ? `${label}：{item}～` : preset.defaultSpeech;
+
+      const newAction = {
+        id: "custom_" + Date.now(),
+        label,
+        floor: preset.floor,
+        x: preset.x,
+        y: preset.y,
+        speech: speechInput || fallbackSpeech,
+        variants,
+        minSimMin: dur.minSimMin,
+        maxSimMin: dur.maxSimMin,
+        cooldownSimMin: freq.cooldownSimMin,
+        minSteps: stepCfg.minSteps,
+        maxSteps: stepCfg.maxSteps,
+        stepPreset: stepCfg.stepPreset,
+        weight: freq.weight,
+        isCustom: true
+      };
+
+      if (role === "me") {
+        HUMAN_ACTIONS.push(newAction);
+        const { durationLabel, gainedSteps, displayLabel } = applyAction("me", newAction, { switchTabIfMe: true, recordLog: false });
+        addLog(`✨ 新增屋主「${displayLabel}」（${durationLabel}，+${gainedSteps} 步）`);
+      } else {
+        CAT_ACTIONS.push(newAction);
+        const { durationLabel, gainedSteps, displayLabel } = applyAction("shibao", newAction, { switchTabIfMe: false, recordLog: false });
+        addLog(`✨ 新增貓咪「${displayLabel}」（${durationLabel}，+${gainedSteps} 步）`);
+      }
+
+      saveCustomActions();
+      if (tuneRoleSelect.value === role) {
+        refreshTuneActionDropdown(newAction.id);
+      }
+      renderEntities();
+      saveSimulationState();
+      document.getElementById("actionLabel").value = "";
+      document.getElementById("actionVariants").value = "";
+      document.getElementById("actionSpeech").value = "";
+    });
+
+    clearLogBtn.addEventListener("click", () => {
+      state.logs = [];
+      renderLogs();
+      saveSimulationState();
+    });
+
+    tabF1El.addEventListener("click", () => setActiveFloor(1));
+    tabF2El.addEventListener("click", () => setActiveFloor(2));
+
+    document.getElementById("moveHouseBtn").addEventListener("click", () => {
+      if (state.steps < MOVE_COST_STEPS) return;
+      state.steps -= MOVE_COST_STEPS;
+      updateStepUI();
+
+      const mode = getCurrentApocalypseMode();
+      const isOcean = Math.random() < (mode.oceanChance ?? 0.1);
+      const spot = randomCoordText(isOcean);
+      const env = rollWeatherAndTemp(isOcean);
+
+      state.outsideTag = spot.tag;
+      state.outsideTemp = env.temp;
+      state.outsideWeather = env.weather;
+      updateOutsideWeatherUI();
+
+      outsideMonitorEl.textContent = isOcean
+        ? `盲盒落地在${spot.biome}（${spot.tag}），屋內 17°C 恆溫且完全防水。`
+        : `盲盒落地在${spot.biome}（${spot.tag}），屋內 17°C 恆溫且隔絕外界。`;
+
+      addLog(`🚀 瞬移至${spot.tag}（${spot.biome}｜${mode.name}｜屋外 ${env.temp}°C，${env.weather}）`, true);
+      saveSimulationState();
+    });
+
+    document.getElementById("rotateBtn").addEventListener("click", () => {
+      state.dirIndex = (state.dirIndex + 1) % DIRECTIONS.length;
+      const dir = DIRECTIONS[state.dirIndex];
+      facingLabelEl.textContent = dir;
+      state.entities.me.speech = `轉到${dir}看風景囉～`;
+      state.entities.me.holdSimSec = Math.max(state.entities.me.holdSimSec, 600);
+      renderEntities();
+      addSteps(6);
+      addLog(`🔄 安全屋旋轉至「${dir}」（+6 步）`);
+      saveSimulationState();
+    });
+
+    document.getElementById("autoScaleBtn").addEventListener("click", () => {
+      state.autoScale = true;
+      updateScale();
+    });
+
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      state.autoScale = false;
+      state.scale = Math.max(0.5, Number((state.scale - 0.1).toFixed(2)));
+      updateScale();
+    });
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      state.autoScale = false;
+      state.scale = Math.min(1.4, Number((state.scale + 0.1).toFixed(2)));
+      updateScale();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        syncRealElapsedTime();
+      } else {
+        saveSimulationState();
+      }
+    });
+
+    setInterval(() => {
+      syncRealElapsedTime();
+    }, 1000);
+
+    loadDrawerCollapsed();
+    populateLocationPresets();
+    rebuildActionPools();
+    rebuildEventPool();
+    refreshTuneActionDropdown();
+    const previousLastRealMs = loadSimulationState();
+
+    if (!previousLastRealMs) {
+      const randomStartMode = APOCALYPSE_MODES[Math.floor(Math.random() * APOCALYPSE_MODES.length)];
+      state.apocalypseModeId = randomStartMode.id;
+      const initEnv = rollWeatherAndTemp(false);
+      state.outsideTemp = initEnv.temp;
+      state.outsideWeather = initEnv.weather;
+      state.scentCandle = SCENT_CANDLES[Math.floor(Math.random() * SCENT_CANDLES.length)];
+      state.musicPlaylist = MUSIC_PLAYLISTS[Math.floor(Math.random() * MUSIC_PLAYLISTS.length)];
+    }
+
+    facingLabelEl.textContent = DIRECTIONS[state.dirIndex];
+    updateApocalypseHeaderUI();
+    updateAmbienceUI();
+    updateOutsideWeatherUI();
+    renderLatestEventCard();
+    updateStepUI();
+    updateSpeedUI();
+    renderLogs();
+    renderEntities();
+    applyDrawerState();
+
+    if (previousLastRealMs) {
+      if (!state.dailyBulletin) {
+        rollDailyBulletin(null, false);
+      } else {
+        renderDailyBulletinUI();
+      }
+      const awaySec = Math.max(0, (Date.now() - previousLastRealMs) / 1000);
+      if (awaySec >= 5) {
+        const awaySimMin = Math.round((awaySec * state.timeScale) / 60);
+        advanceSimulationBySimSec(awaySec * state.timeScale, {
+          recordCatchupLogs: awaySec >= 10,
+          referenceTimeMs: previousLastRealMs
+        });
+        renderEntities();
+        if (awaySimMin >= 1) {
+          addLog(`📖 歡迎回來！期間經過${formatDurationZh(awaySimMin)}，已補齊動態、速報與事件紀錄。`);
+        }
+      }
+    } else {
+      rollDailyBulletin(null, true);
+      triggerApocalypseEvent();
+      addLog("已加入香氛蠟燭與背景歌單氛圍，並精簡自選行為按鈕！");
+    }
+
+    state.lastRealMs = Date.now();
+    saveSimulationState();
+    window.addEventListener("resize", updateScale);
+  </script>
+</body>
+<script>
+  (function () {
+    const contactMessagesPool = [
+      { sender: "爸爸", text: "你看我家貓咪窩在電熱毯上翻肚" },
+      { sender: "爸爸", text: "你看這個貓咪影片" },
+      { sender: "爸爸", text: "要不要吃茶葉蛋？" },
+      { sender: "爸爸", text: "要不要喝珍奶？" },
+      { sender: "爸爸", text: "我做饅頭" },
+      { sender: "爸爸", text: "變異鵝看起來就很好吃" },
+      { sender: "爸爸", text: "說是暴風雨末世，這風也沒新竹的大" },
+      { sender: "媽媽", text: "妳爸剛烤了地瓜，配熱茶超舒服。" },
+      { sender: "媽媽", text: "工作之餘也要起來走走！" },
+      { sender: "媽媽", text: "我們這裡暖氣很穩，不用擔心。" },
+      { sender: "媽媽", text: "今天吃了什麼？" },
+      { sender: "媽媽", text: "我拿水果過去" },
+      { sender: "媽媽", text: "不知道晚上要吃什麼" },
+      { sender: "媽媽", text: "什麼時候大家把安全屋拼起來聚一聚" },
+      { sender: "媽媽", text: "外面天空顏色好奇怪！" },
+      { sender: "媽媽", text: "你們那裡是什麼末世？我們這邊好像剛變成沙漠了" },
+      { sender: "媽媽", text: "喪屍好吵，安全屋的靜音功能怎麼調" },
+      { sender: "媽媽", text: "幸好變異動物末世不會影響到安全屋裡的貓" },
+      { sender: "媽媽", text: "爸媽這裡現在是生化武器末世，我們不會出門的，別擔心" },
+      { sender: "朋友 K", text: "ee的末世美照，不能只有我看到" },
+      { sender: "朋友 K", text: "我的安全屋菜單可以點得到竹鼠耶" },
+      { sender: "朋友 K", text: "剛經過我家旁邊的量販店，水面下居然還整齊排著一堆全新腳踏車，妳要不要去撈？" },
+      { sender: "朋友 K", text: "挑戰純步行把安全屋遛去英國，要不要一起" },
+      { sender: "朋友 K", text: "有人跑來撬我家門，怎樣都撬不開，笑死，我還叫我妹來看" },
+      { sender: "朋友 K", text: "剛剛路上看到有噁男都末世了還騷擾女生，直接用安全屋電擊功能解決了" },
+      { sender: "朋友 K", text: "看點喪屍片習慣一下末世氛圍" },
+      { sender: "朋友 K", text: "發現安全屋外牆可以自訂，放宇寧的生日看板嚇嚇大家" },
+      { sender: "朋友 K", text: "起霧了，什麼都看不到" },
+      { sender: "朋友 E", text: "出不了門只好在家看韓漫，最近有沒有推薦的" },
+      { sender: "朋友 E", text: "撿了一堆可愛的小廢物回家" },
+      { sender: "朋友 E", text: "外面好像很冷，也許可以溜冰" },
+      { sender: "朋友 E", text: "我的滑雪裝備派上用場了" },
+      { sender: "朋友 E", text: "我看到變異狼了，好想養一隻啊" },
+      { sender: "朋友 E", text: "把弟弟接來安全屋了" },
+      { sender: "朋友 C", text: "我家安全屋的水耕箱長出第一批小番茄了，紅通通的看起來很療癒。" },
+      { sender: "朋友 C", text: "外面好可怕，我還是戴著耳機彈鋼琴好了。" },
+      { sender: "朋友 C", text: "拍了一張外面結冰的美照來做專輯封面。" },
+      { sender: "朋友 C", text: "水淹到六樓了，我們把安全屋移到空中了。" },
+      { sender: "朋友 C", text: "要是變異動物能變得像森林家族一樣小小的，那不是很好嗎" },
+      { sender: "朋友 H", text: "今天盲盒開出了一批很不錯的茶葉" },
+      { sender: "朋友 H", text: "雨都不會停耶" },
+      { sender: "朋友 H", text: "看外面很冷的樣子，會特別想喝熱湯" },
+      { sender: "朋友 M", text: "今天文思泉湧！" },
+      { sender: "朋友 M", text: "下冰雹了，我又有了新靈感" },
+      { sender: "朋友 M", text: "我要把這末世寫進小說裡" },
+      { sender: "朋友 M", text: "近看火山爆發，太壯觀了" },
+      { sender: "朋友 W", text: "末世之後我們一大家子擠在一起，感情都變好了" },
+      { sender: "朋友 W", text: "邊觀賞喪屍邊剪趾甲" },
+      { sender: "朋友 W", text: "酸雨末世真的是最醜的" },
+      { sender: "朋友 W", text: "你那邊是什麼末世？我這邊窗外都是黃霧" },
+      { sender: "朋友 D", text: "末世來了就不用上班了，開心！" },
+      { sender: "朋友 D", text: "世界真的要毀滅了嗎？" },
+      { sender: "朋友 D", text: "我們會不會被喪屍吃掉？" },
+      { sender: "弟弟 L", text: "我們這裡的陽台小菜園長出新葉子了，可是這到底是什麼植物？" },
+      { sender: "弟弟 L", text: "做了玫瑰鹽烤牛排" },
+      { sender: "弟弟 L", text: "我們從外面撿了一隻新貓" },
+      { sender: "弟弟 L", text: "外面水裡這是什麼魚？" },
+      { sender: "弟弟 L", text: "我家外面的樹怎麼變這樣？是不是變異植物末世？" },
+      { sender: "弟弟 Y", text: "你看我家貓腿超短" },
+      { sender: "弟弟 Y", text: "貓想跳上桌子結果失敗了" },
+      { sender: "弟弟 Y", text: "從越南走回台灣，路上都是海" },
+      { sender: "弟弟 Y", text: "小胖子第一次見到雪.jpg" },
+      { sender: "弟弟 Y", text: "用高爾夫球桿打喪屍" },
+      { sender: "外婆", text: "要不要帶小貓來我家安全屋玩？我有切水果" },
+      { sender: "外婆", text: "晚上睡覺記得蓋好被子！" },
+      { sender: "外婆", text: "準備了一盒糖果給妳，自己過來拿" }
+    ];
+
+    function renderRandomFamilyContacts(minCount = 2, maxCount = 4) {
+      const container = document.getElementById("familyContactsList");
+      if (!container || contactMessagesPool.length === 0) return;
+
+      const safeMin = Math.max(1, Math.min(minCount, contactMessagesPool.length));
+      const safeMax = Math.max(safeMin, Math.min(maxCount, contactMessagesPool.length));
+      const count = Math.floor(Math.random() * (safeMax - safeMin + 1)) + safeMin;
+
+      const picked = [...contactMessagesPool]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, count);
+
+      container.innerHTML = picked
+        .map((item, idx) => {
+          const borderStyle = idx < picked.length - 1
+            ? "border-bottom:1px solid rgba(148,163,184,0.2);"
+            : "";
+          const timeText = item.time ? ` <span style="color:#94a3b8; font-size:11px;">(${item.time})</span>` : "";
+          return `
+            <div style="padding:6px 0; ${borderStyle}">
+              <strong style="color:#7dd3fc;">${item.sender}：</strong>${timeText} ${item.text}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    renderRandomFamilyContacts(2, 4);
+    const DAILY_QUESTS_POOL = [
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "寶寶沒有奶粉了，外面淹成這樣，根本不能出去……誰能幫幫忙？",
+        logText: "助人：駕安全屋投放奶粉給受困家庭，還順便送幾條毛毯。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "朋友K：我打算搭救援隊的便車一路投放物資，妳要不要來？",
+        logText: "助人：搭救援隊的便車一路投放物資。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我們夫妻不吃東西沒關係，但孩子餓得發起了高燒，誰能幫幫我們？",
+        logText: "助人：安全屋無聲瞬移到巷口放下一箱退燒藥、熱粥與麵包便立刻撤離，父母發現後紅著眼眶連連朝空氣道謝。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "停水好久了，家裡存的水都用完了，沒水真的不行，有沒有人知道怎麼辦？",
+        logText: "助人：偷偷送兩大桶純淨水與幾盒營養口糧給需要的人家。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我們避難所的志工忙得一直沒休息，我想幫幫他們，但無能為力……",
+        logText: "助人：偷帶一整箱溫熱的罐裝咖啡、能量棒與乾淨毛巾給避難所的志工。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我們社區好多家庭都被困著出不去，東西都快吃完了，誰能幫幫忙？",
+        logText: "助人：送物資給受困的人，看到憑空出現的麵包他們都驚呆了。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我們避難所的人越來越多，食物快要不夠了，有好心人能捐一些嗎？",
+        logText: "助人：在避難所的倉庫偷偷放入之前撈的即食食品。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "風雨太大，我們把外面的幾隻流浪貓帶進家裡了，但我們根本沒有貓糧，也沒養過貓……",
+        logText: "助人：偷帶一堆貓糧、貓罐頭、貓砂給需要的人，家裡的貓可以吃人類食物還會沖馬桶，已經用不到了。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "外面是寒冰末世，但我是來這裡旅遊的，只有帶短袖，誰能送一件羽絨衣到我旅館……",
+        logText: "助人：送衣服給需要的人，衣服是在附近水面下的Uniqlo倉庫撿的。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我們這棟的住戶打算轉移陣地，殺出一條血路，但樓下的喪屍真的太多了……",
+        logText: "助人：在窗口大聲播音樂引走喪屍群，讓受困的人有機會逃走。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "暴雨河流暴漲，我家小狗在河的對面，有好心人暫時收留，但誰能幫我去接牠帶到我家？",
+        logText: "助人：安全屋不能進人，但小動物可以帶著走，送回給主人。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "小女兒生日，雖然是末世，還是想要給她一點特別的驚喜，但家裡什麼都沒有……",
+        logText: "助人：偷偷前往過生日的小女孩家，在房間裡放入草苺鮮奶油蛋糕和小禮物。",
+        steps: 120
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我是一名獸醫，和住院的寵物們被喪屍困在診所，有人能幫我們開路嗎？",
+        logText: "助人：前往獸醫診所打喪屍，貓貓狗狗一定要平安回到家人身旁。",
+        steps: 120
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友K：我跟我妹要去量販店倉庫撈泡麵與罐頭，妳要揪妳爸媽一起嗎？",
+        logText: "物資：繞過量販店遊蕩喪屍，撈回三大箱泡麵與罐頭！",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友H：學校圖書館低樓層都淹了，但樓上還有很多實用工具書，要不要一起去收集？",
+        logText: "物資：在圖書館收集書，除了交給救援隊，自己也可以看。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友K：我把安全屋遛去港口，這裡有好多貨櫃都沉了，可以來開箱。",
+        logText: "物資：在沉沒的貨櫃裡撈出了保存完好的茶葉和咖啡豆。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友C：我家附近的醫院，人員都撤了，但我逛了一圈發現藥局有很多來不及帶走的藥品，我都不認識，妳要不要來看看？",
+        logText: "物資：到藥局撈藥品交給認識的醫生。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友W：之前工作的研究院被喪屍佔據，大家都有成功逃生，但重要資料沒被帶走，要不要一起駕著安全屋去撿？",
+        logText: "物資：把研究院的重要資料交給爸媽認識的研究人員。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友E：我看到路邊有一部棄置的快遞卡車，裡面的包裹不拿也是放著。",
+        logText: "物資：拿走棄置快遞卡車裡的包裹，回家可以開盲盒。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "爸爸：去了一家露營用品店的淹水倉庫，裡面有一堆帳篷，我們不拿也沒人拿得到了。",
+        logText: "物資：在淹水倉庫裡撈出一堆帳棚，送給在避難所打地鋪的人。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "弟弟Y：我看到一家成衣工廠都整個結冰了，要不要進去搬幾箱衣服？",
+        logText: "物資：從結冰的成衣工廠搬了幾箱衣服，之後再整批帶給需要的人。",
+        steps: 180
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "朋友K：我家隔壁的便利商店淹水，但裡面還有很多能用的東西，一起來撿吧",
+        logText: "物資：便利商店裡真空或塑膠包裝的東西很多都沒壞，撿一些回來！",
+        steps: 180
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "有匪徒劫走了路人的狗，要抓回去當糧食！小主人一直在哭。",
+        logText: "懲罰：劫狗匪徒受到安全屋護盾反彈，自己成了糧食，狗狗安全回到主人身邊！",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "我隔壁鄰居重男輕女，父母自己躲在家，逼迫女兒出去找吃的給兒子，請教訓他們！",
+        logText: "懲罰：把虐待孩子的家長電擊一波綁起來放在外面等著喪屍來。",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "有人趁著末世到處砍人，誰來阻止他！",
+        logText: "懲罰：使用安全屋的反彈功能，讓砍人者自己被砍。",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "機密訊息：這些喪屍是做非法人體實驗的研究團隊不小心弄出來的實驗成果，這些人員必須受到制裁！",
+        logText: "懲罰：收集非法人體實驗團隊藏起來的證據交給執法人員。",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "有人在結冰的河面設下陷阱，淹死了不少過路人，搶走他們的物資！",
+        logText: "懲罰：找到設陷阱害人者，用安全屋反彈功能讓他們也墜入河中凍死。",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "我家附近竟有匪徒餓到殺人來吃，我提供他們的座標，誰來懲罰他們！",
+        logText: "懲罰：用安全屋電擊把吃人匪徒放倒後，交給家人被吃的那些人處置。",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "匪徒闖入我樓上的住戶家，不只劫財還劫色，誰來把它下面給切了！",
+        logText: "懲罰：變態的雞雞留著也沒用，餵喪屍吧。",
+        steps: 150
+      },
+      {
+        tag: "懲罰",
+        tagColor: "#fecaca",
+        title: "匪徒闖入我們社區殺人搶糧，誰有武器能教訓他們？",
+        logText: "懲罰：用武器擊退殺人搶糧的匪徒，武器自然也是從別的匪徒身上撿的。",
+        steps: 150
+      },
+      {
+        tag: "物資",
+        tagColor: "#bfdbfe",
+        title: "爸爸：淹水的五金行裡可以撈到全新的太陽能露營燈，妳也去撈幾個。",
+        logText: "物資：在淹水的五金行裡撈到太陽能露營燈，雖然自己用不到，之後可送給有需要的人。",
+        steps: 160
+      },
+      {
+        tag: "助人",
+        tagColor: "#a7f3d0",
+        title: "我們被泥石流困在房子三樓，這裡地都被泥石流淹了，救援隊找不到位置，誰能指引他們過來？",
+        logText: "助人：安全屋不可被感知，但可以放出貓咪帶路，指引救援隊去救受困的人。",
+        steps: 100
+      }
+    ];
+
+    function getTodayDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getTodayDailyQuests(count = 3) {
+      const storageKey = "safeHouse_dailyQuests_v1";
+      const today = getTodayDateKey();
+      let saved = null;
+
+      try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      } catch (e) {
+        saved = null;
+      }
+
+      // 如果是同一天，直接沿用今天抽好的任務與完成狀態
+      if (saved && saved.date === today && Array.isArray(saved.quests)) {
+        return saved.quests;
+      }
+
+      // 換日了（或第一次開）：從任務池隨機抽 3 個
+      const picked = [...DAILY_QUESTS_POOL]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, Math.min(count, DAILY_QUESTS_POOL.length))
+        .map((q, idx) => ({ ...q, uid: `${today}_${idx}`, done: false }));
+
+      localStorage.setItem(storageKey, JSON.stringify({ date: today, quests: picked }));
+      return picked;
+    }
+
+    function renderDailyQuests() {
+      const container = document.getElementById("dailyQuestsList");
+      if (!container) return;
+
+      const quests = getTodayDailyQuests(3);
+      container.innerHTML = quests
+        .map((q, idx) => {
+          const marginStyle = idx < quests.length - 1 ? "margin-bottom:8px;" : "";
+          const btnStyle = q.done
+            ? "margin-top:5px; padding:4px 8px; font-size:11px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#64748b; cursor:default;"
+            : "margin-top:5px; padding:4px 8px; font-size:11px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; cursor:pointer;";
+          const btnLabel = q.done ? `✅ 已完成（+${q.steps} 步）` : `🚀 出動（+${q.steps} 步）`;
+
+          return `
+            <div style="${marginStyle} padding:8px; border-radius:6px; background:#0f172a; ${q.done ? "opacity:0.7;" : ""}">
+              <div><strong style="color:${q.tagColor};">[${q.tag}]</strong> ${q.title}</div>
+              <button type="button" ${q.done ? "disabled" : ""} onclick="completeDailyQuest(${idx})" style="${btnStyle}">
+                ${btnLabel}
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.completeDailyQuest = function (idx) {
+      const storageKey = "safeHouse_dailyQuests_v1";
+      const quests = getTodayDailyQuests(3);
+      const q = quests[idx];
+      if (!q || q.done) return;
+
+      q.done = true;
+      localStorage.setItem(storageKey, JSON.stringify({ date: getTodayDateKey(), quests }));
+
+      // 加上步數獎勵
+      if (typeof addSteps === "function") {
+        addSteps(q.steps);
+      }
+
+      // 寫入生活日誌（沿用你原本 cleanDoQuest 的記錄習慣）
+      if (typeof addCleanLifeLog === "function") {
+        addCleanLifeLog(`${q.logText}（+${q.steps} 步）`);
+      }
+
+      renderDailyQuests();
+    };
+
+    renderDailyQuests();
+    
+    const DOOR_MONITOR_POOL = [
+      "【大門鏡頭】外頭走廊安靜無聲，安全屋防盜結界把雜音全擋在門外，屋內依然維持舒適的 17°C。",
+      "【樓梯間門口】感應燈亮了一下又熄滅，樓梯間沒有人逗留，只有淡淡的灰塵在光束裡慢慢沉降。",
+      "【大門鏡頭】門外地板乾淨平整，偶爾吹過一陣涼風，門縫邊緣完全沒有滲入任何熱氣或異味。",
+      "【樓梯間門口】遠處傳來極輕微的金屬聲響，隨後又歸於平靜，安全屋門鎖狀態一切正常。",
+      "【大門鏡頭】劫匪拿著大刀來砍門，砍了兩個小時都徒勞無功，筋疲力盡，罵著髒話離開。",
+      "【樓梯間門口】樓下的鄰居上來露了個臉，不知道要做什麼，又不見了。",
+      "【大門鏡頭】出現幾個不認識的人來撬門，怎樣也撬不開，負責撬鎖那位被其他人罵了一頓。",
+      "【大門鏡頭】兩個手持鐵撬的小混混偷偷摸到安全屋門口，被自動防禦系統電到手麻。",
+      "【大門鏡頭】討厭的親戚不知怎地找到這裡，在外面苦苦哀求，當然我不會管的。",
+      "【大門鏡頭】自稱「社區物資統籌委員」的男人拿著大聲公喊話，要所有鄰居交出物資統一分配，被鄰居們無視了。",
+      "【樓梯間門口】一隻喪屍搖搖晃晃地經過，發出低吼聲。",
+      "【大門鏡頭】霸道大媽拍門大喊，要求鄰居交出食物，拍了半小時手都拍紅了，反而因為嗓門太大把整層樓其他鄰居吵醒，被眾人罵太吵灰溜溜逃走。",
+      "【樓梯間門口】幾個大樓住戶帶著武器往樓下走，可能是要去殺喪屍了。",
+      "【大門鏡頭】對面鄰居在門上留了字條說不小心聽到別的住戶說要來撬我的門，要我小心，我待會要帶點吃的放他們家感謝他們。",
+      "【樓梯間門口】幾個大樓住戶走上樓，似乎是收集到了一些物資。",
+      "【大門鏡頭】出現一個不認識的人，一個門一個門查看，還留下記號，我決定在鄰居家裡留字條警告他們。",
+      "【樓梯間門口】幾個大樓住戶走上樓，還拖了一艘橡皮艇。",
+      "【大門鏡頭】不認識的住戶來敲門，敲得很大力，沒多久就嘖了一聲走了。",
+      "【樓梯間門口】大樓住戶牽著狗經過，可能是因為不能出去，只能在樓梯間遛狗。",
+      "【大門鏡頭】門外一片平靜，沒有敲門聲也沒有推銷廣播，是適合窩在沙發或陪貓咪發呆的安穩時段。",
+      "【樓梯間門口】樓梯間光線偏暗，偶爾能看到一兩隻小蟲在燈罩旁晃一下，整體環境相當冷清。"
+    ];
+
+    const DAILY_BULLETIN_POOL = [
+      {
+        badge: "📰 每日末世速報 · 安穩日",
+        text: "今日外頭局勢大致平靜，安全屋水耕箱與恆溫系統運作正常，適合囤貨整理或悠閒度日。"
+      },
+      {
+        badge: "📰 每日末世速報 · 安穩日",
+        text: "清晨濃霧散去後，整座城市像被綠色森林包圍，空氣含氧量高得驚人。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "門外氣溫與濕度變化較明顯，建議只在恆溫安全屋內移動，本人不要出門。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "今日沙塵暴來襲，窗外視線將受阻。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "今日將有短暫酸雨降臨，注意關閉門窗。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "今日九點起將降強酸雨，請民眾盡快至加固過的避難所躲避。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "傍晚可能出現冰雹，請民眾不要出門。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "新店溪已結冰，想體驗滑冰的民眾儘速前往。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "暴雪將至，請民眾注意保暖，家中沒有保暖措施者請盡快前往避難所。"
+      },
+      {
+        badge: "📰 每日末世速報 · 天氣提醒",
+        text: "平地區域淹水已淹到六樓，救援隊將派遣小艇救助受困民眾。。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "據說附近街區偶爾有零星搜刮隊經過，但安全屋無法被感知，不會被盯上。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "小道消息表示這一陣子外面常有喪屍群經過，盡量不要出門。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "民眾目擊個頭更大、速度更快的變異喪屍，各單位徵求強大武力人士加入自衛隊。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "據說昆蟲已開始變異，就算在窗外看見巨大蟑螂也不用覺得驚訝。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "淹水區域出現大型水蛇，請民眾注意躲避。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "有民眾目擊巨型蛞蝓，少量鹽巴可對付。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "據說鳥類已開始變異，就算在窗外看見比老虎還大的烏鴉也不用覺得驚訝。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "有人目擊長舌青蛙怪物，專家提醒盡量避開附近水域。"
+      },
+      {
+        badge: "📰 每日末世速報 · 巷弄傳聞",
+        text: "有民眾目擊恐龍出沒，專家斥為無稽之談。"
+      },
+      {
+        badge: "📰 每日末世速報 · 物資觀察",
+        text: "乾燥罐頭、瓶裝水與照明設備依然是末世最實用的硬通貨，安全屋內物資無限，多帶一些給需要的人吧。"
+      },
+      {
+        badge: "📰 每日末世速報 · 物資觀察",
+        text: "巨型藤蔓爬滿了半座高架橋，植物學家發現藤蔓結出的藍莓狀果實無毒又清甜。"
+      },
+      {
+        badge: "📰 每日末世速報 · 貓咪巡邏",
+        text: "屋內兩位貓咪巡邏員表現良好，窗邊與地板巡檢完畢，今日安全屋防禦士氣滿分。"
+      }
+    ];
+
+    function renderDoorMonitor(forceRandom = true) {
+      const monitorEl = document.getElementById("outsideMonitor");
+      if (!monitorEl) return;
+
+      if (forceRandom || !monitorEl.dataset.initialized) {
+        const picked = DOOR_MONITOR_POOL[Math.floor(Math.random() * DOOR_MONITOR_POOL.length)];
+        monitorEl.textContent = picked;
+        monitorEl.dataset.initialized = "1";
+      }
+    }
+
+    function getTodayBulletin(forceNext = false) {
+      const storageKey = "safeHouse_dailyBulletin_v1";
+      const today = typeof getTodayDateKey === "function"
+        ? getTodayDateKey()
+        : new Date().toISOString().slice(0, 10);
+
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      } catch (e) {
+        saved = null;
+      }
+
+      if (!forceNext && saved && saved.date === today && saved.item) {
+        return saved.item;
+      }
+
+      const currentText = saved && saved.item ? saved.item.text : "";
+      const candidates = DAILY_BULLETIN_POOL.filter((item) => item.text !== currentText);
+      const pool = candidates.length > 0 ? candidates : DAILY_BULLETIN_POOL;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+
+      localStorage.setItem(storageKey, JSON.stringify({ date: today, item: picked }));
+      return picked;
+    }
+
+    function renderDailyBulletin(forceNext = false) {
+      const badgeEl = document.getElementById("bulletinBadge");
+      const textEl = document.getElementById("dailyBulletinText");
+      const item = getTodayBulletin(forceNext);
+
+      if (badgeEl && item.badge) {
+        badgeEl.textContent = item.badge;
+      }
+      if (textEl && item.text) {
+        textEl.textContent = item.text;
+      }
+    }
+
+    const refreshBulletinBtn = document.getElementById("refreshBulletinBtn");
+    if (refreshBulletinBtn) {
+      refreshBulletinBtn.addEventListener("click", () => {
+        renderDailyBulletin(true);
+        renderDoorMonitor(true);
+      });
+    }
+
+    renderDoorMonitor(true);
+    renderDailyBulletin(false);
+    const dailyQuestsPool = [
+      {
+        type: "help",
+        badge: "🤝 助人",
+        title: "投放暖冬物資包",
+        desc: "附近一戶帶著小嬰兒的普通人家缺奶粉與毛毯，可駕安全屋低空經過投放。",
+        logText: "駕著安全屋悄悄經過城南公寓，精準投放了奶粉、毛毯與熱湯包給受困家庭。"
+      },
+      {
+        type: "loot",
+        badge: "📦 物資",
+        title: "量販店倉庫撈泡麵",
+        desc: "城西量販店二樓倉庫被幾隻遊蕩喪屍佔據，裡面有整排完整泡麵與罐頭（可留著送人）。",
+        logText: "啟動安全屋防禦與機械臂，清開量販店二樓遊蕩喪屍，順利撈回三大箱泡麵與午餐肉罐頭！"
+      },
+      {
+        type: "punish",
+        badge: "⚡ 懲罰",
+        title: "解救被掠奪者挾持的孩子",
+        desc: "系統偵測到廢棄交流道有一夥壞人抓了幾個小孩當糧食並搶劫路人，可啟動安全屋反彈護盾與震盪脈衝過去教訓他們。",
+        logText: "駕駛安全屋突襲廢棄交流道，開啟反彈護盾震飛掠奪者武器、教訓了壞人一頓，並把孩子安全送到良善庇護所！"
+      }
+    ];
+
+    function fillContactMessages() {
+      const listEl = document.getElementById("contactMsgList");
+      if (!listEl) return;
+      listEl.innerHTML = contactMessagesPool.map(function (m) {
+        return (
+          '<div class="msg-item">' +
+          '<div><span class="msg-sender">' + m.sender + '</span><span class="msg-time">' + m.time + '</span></div>' +
+          '<div style="margin-top:3px;">' + m.text + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function appendToLifeLog(text) {
+      const logList = document.getElementById("logList");
+      if (!logList) return;
+      const now = new Date();
+      const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      const entry = document.createElement("div");
+      entry.className = "log-entry";
+      entry.style.cssText = "padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.55);margin-bottom:6px;font-size:12px;line-height:1.45;border-left:3px solid #6ee7b7;";
+      entry.textContent = timeStr + " " + text;
+      logList.insertBefore(entry, logList.firstChild);
+    }
+
+    function fillDailyQuests() {
+      const listEl = document.getElementById("dailyQuestList");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      dailyQuestsPool.forEach(function (q) {
+        const card = document.createElement("div");
+        card.className = "quest-item";
+        card.innerHTML =
+          '<div class="quest-header">' +
+          '<strong style="color:#f8fafc;">' + q.title + '</strong>' +
+          '<span class="quest-badge ' + q.type + '">' + q.badge + '</span>' +
+          '</div>' +
+          '<div>' + q.desc + '</div>' +
+          '<button type="button" class="quest-action-btn">🚀 駕安全屋出動</button>';
+
+        const btn = card.querySelector(".quest-action-btn");
+        btn.addEventListener("click", function () {
+          btn.disabled = true;
+          btn.textContent = "✅ 已完成並寫入生活紀錄";
+          appendToLifeLog(q.logText);
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    window.switchSafeLogTab = function (tabName) {
+      var tabs = document.querySelectorAll("#logTabs .log-tab-btn");
+      for (var i = 0; i < tabs.length; i++) {
+        var isMatch = tabs[i].getAttribute("data-log-tab") === tabName;
+        tabs[i].classList.toggle("active", isMatch);
+      }
+
+      var panels = document.querySelectorAll(".log-panel");
+      for (var j = 0; j < panels.length; j++) {
+        var showIt = panels[j].id === "logPanel-" + tabName;
+        panels[j].classList.toggle("active", showIt);
+        panels[j].style.display = showIt ? "block" : "none";
+      }
+
+      // 切換過去時，如果該分頁還是空的，就當場把內容填出來
+      if (tabName === "contacts") {
+        var cList = document.getElementById("contactMsgList");
+        if (cList && !cList.children.length) fillContactMessages();
+      } else if (tabName === "quests") {
+        var qList = document.getElementById("dailyQuestList");
+        if (qList && !qList.children.length) fillDailyQuests();
+      }
+    };
+
+    // 綁定刷新按鈕＋預先填好資料
+    document.addEventListener("click", function (e) {
+      if (e.target && e.target.id === "refreshMsgBtn") fillContactMessages();
+      if (e.target && e.target.id === "refreshQuestBtn") fillDailyQuests();
+    });
+
+    fillContactMessages();
+    fillDailyQuests();
+    window.switchSafeLogTab("life");
+  })();
+  
+</script>
+</html>
+<script>
+  window.switchSafeLogTab = function (tabName) {
+    var tabs = document.querySelectorAll("#logTabs .log-tab-btn");
+    for (var i = 0; i < tabs.length; i++) {
+      var isMatch = tabs[i].getAttribute("data-log-tab") === tabName;
+      if (isMatch) {
+        tabs[i].classList.add("active");
+      } else {
+        tabs[i].classList.remove("active");
+      }
+    }
+
+    var panels = document.querySelectorAll(".log-panel");
+    for (var j = 0; j < panels.length; j++) {
+      var targetId = "logPanel-" + tabName;
+      var showIt = panels[j].id === targetId;
+      if (showIt) {
+        panels[j].classList.add("active");
+        panels[j].style.display = "block";
+      } else {
+        panels[j].classList.remove("active");
+        panels[j].style.display = "none";
+      }
+    }
+  };
+</script>
